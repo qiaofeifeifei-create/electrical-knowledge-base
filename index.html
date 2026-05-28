@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电气工程知识库</title>
+<style>
+
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #111827;
+    --bg3: #1a2235;
+    --border: #1e2d45;
+    --accent: #0ea5e9;
+    --accent2: #38bdf8;
+    --accent3: #7dd3fc;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --purple: #8b5cf6;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --mono: 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+    --sans: -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+    color: var(--text);
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .logo-sub { color: var(--text3); font-size: 12px; font-weight: 400; margin-left: 2px; }
+  .topbar-right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+  .btn-add {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: var(--sans);
+    cursor: pointer;
+    font-weight: 500;
+    transition: background 0.2s;
+  }
+  .btn-add:hover { background: var(--accent2); }
+  .btn-export, .btn-import {
+    background: var(--bg3);
+    color: var(--text2);
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-family: var(--sans);
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .btn-export:hover, .btn-import:hover {
+    background: var(--border);
+    color: var(--text);
+  }
+  .search-box {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 12px 7px 32px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: var(--sans);
+    width: 220px;
+    outline: none;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .search-wrap { position: relative; }
+  .search-wrap::before {
+    content: '⌕';
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    color: var(--text3); font-size: 15px; pointer-events: none;
+  }
+  .stats-pill {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: var(--text3);
+  }
+  .stats-pill span { color: var(--accent); font-weight: 600; }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 260px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .sidebar-header {
+    padding: 14px 16px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: var(--text3);
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-list {
+    overflow-y: auto;
+    flex: 1;
+    padding: 8px 0;
+  }
+  .nav-list::-webkit-scrollbar { width: 4px; }
+  .nav-list::-webkit-scrollbar-track { background: transparent; }
+  .nav-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .nav-chapter {
+    padding: 6px 16px 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: var(--text3);
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text2);
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .nav-item:hover { background: var(--bg3); color: var(--text); }
+  .nav-item.active {
+    background: rgba(14,165,233,0.1);
+    color: var(--accent2);
+    border-left-color: var(--accent);
+  }
+  .nav-item .icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--bg3);
+    color: var(--text3);
+    font-size: 10px;
+    font-family: var(--mono);
+    padding: 1px 6px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .nav-item.active .nav-badge { background: rgba(14,165,233,0.15); color: var(--accent); border-color: rgba(14,165,233,0.3); }
+
+  /* ── MAIN ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── CONTENT HEADER ── */
+  .content-header {
+    padding: 20px 28px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    flex-shrink: 0;
+  }
+  .breadcrumb {
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .breadcrumb span { color: var(--text2); }
+  .content-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .content-title .tag {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-family: var(--mono);
+  }
+  .tag-blue { background: rgba(14,165,233,0.15); color: var(--accent2); }
+  .tag-green { background: rgba(16,185,129,0.15); color: var(--green); }
+  .tag-gold { background: rgba(245,158,11,0.15); color: var(--gold); }
+  .tag-purple { background: rgba(139,92,246,0.15); color: var(--purple); }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    align-items: center;
+  }
+  .filter-btn {
+    padding: 5px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text2);
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: all 0.15s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--accent);
+    color: var(--accent2);
+    background: rgba(14,165,233,0.08);
+  }
+  .sort-select {
+    margin-left: auto;
+    padding: 5px 10px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    font-size: 12px;
+    border-radius: 5px;
+    font-family: var(--sans);
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* ── CARD GRID ── */
+  .card-grid {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 28px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+    align-content: start;
+  }
+  .card-grid::-webkit-scrollbar { width: 6px; }
+  .card-grid::-webkit-scrollbar-track { background: transparent; }
+  .card-grid::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--card-color, var(--accent));
+    opacity: 0.7;
+  }
+  .card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .card-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.4;
+  }
+  .card-subtitle {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+  .card-body {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+  .card-footer {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tag-chip {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text3);
+    font-family: var(--mono);
+  }
+  .card-date {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--text3);
+    font-family: var(--mono);
+  }
+
+  /* ── DETAIL PANEL ── */
+  .detail-panel {
+    width: 420px;
+    background: var(--bg2);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    transition: width 0.3s;
+  }
+  .detail-panel.hidden { width: 0; overflow: hidden; }
+  .detail-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .detail-close {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 18px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: color 0.15s;
+  }
+  .detail-close:hover { color: var(--text); background: var(--bg3); }
+  .detail-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+  }
+  .detail-body::-webkit-scrollbar { width: 4px; }
+  .detail-body::-webkit-scrollbar-thumb { background: var(--border); }
+  .detail-section { margin-bottom: 20px; }
+  .detail-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+  .detail-content {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.8;
+    background: var(--bg3);
+    border-radius: 6px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+  }
+  .detail-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .detail-tag {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    background: rgba(14,165,233,0.1);
+    color: var(--accent2);
+    border: 1px solid rgba(14,165,233,0.2);
+    font-family: var(--mono);
+  }
+  .detail-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .meta-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+  .meta-key { font-size: 10px; color: var(--text3); margin-bottom: 3px; }
+  .meta-val { font-size: 13px; color: var(--text); font-weight: 500; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    width: 560px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+  }
+  .modal-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .modal-title { font-size: 16px; font-weight: 700; }
+  .modal-close {
+    margin-left: auto;
+    background: none; border: none;
+    color: var(--text3); cursor: pointer;
+    font-size: 20px; padding: 2px 6px; border-radius: 4px;
+    transition: color 0.15s;
+  }
+  .modal-close:hover { color: var(--text); }
+  .modal-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
+  .form-group { margin-bottom: 16px; }
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+  }
+  .form-label .req { color: var(--red); margin-left: 3px; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 12px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: var(--sans);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+  .form-textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+  .btn-cancel {
+    padding: 8px 18px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: all 0.15s;
+  }
+  .btn-cancel:hover { border-color: var(--text2); color: var(--text); }
+  .btn-save {
+    padding: 8px 20px;
+    border-radius: 6px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: var(--sans);
+    font-weight: 500;
+    transition: background 0.15s;
+  }
+  .btn-save:hover { background: var(--accent2); }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    color: var(--text3);
+    text-align: center;
+    gap: 12px;
+  }
+  .empty-state .big-icon { font-size: 48px; opacity: 0.4; }
+  .empty-state h3 { font-size: 16px; color: var(--text2); }
+  .empty-state p { font-size: 13px; max-width: 280px; line-height: 1.6; }
+
+  /* ── OVERVIEW CARDS ── */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+    padding: 20px 28px;
+  }
+  .overview-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .overview-card:hover {
+    border-color: var(--oc, var(--accent));
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  }
+  .overview-card .oc-icon { font-size: 28px; margin-bottom: 10px; }
+  .overview-card .oc-num {
+    font-size: 22px;
+    font-weight: 700;
+    font-family: var(--mono);
+    color: var(--oc, var(--accent));
+  }
+  .overview-card .oc-label { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .overview-card .oc-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+  .overview-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 60px; height: 60px;
+    background: radial-gradient(circle, var(--oc, var(--accent)) 0%, transparent 70%);
+    opacity: 0.05;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div>
+      电气工程知识库
+      <div class="logo-sub">个人知识管理系统</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="search-wrap">
+      <input class="search-box" id="globalSearch" placeholder="搜索知识条目..." oninput="handleSearch(this.value)">
+    </div>
+    <div class="stats-pill" id="statsTotal">共 <span>0</span> 条</div>
+    <button class="btn-add" onclick="openModal()">+ 新建条目</button>
+    <button class="btn-export" onclick="exportData()" title="导出 JSON 备份">📥 导出</button>
+    <button class="btn-import" onclick="document.getElementById('importFile').click()" title="从 JSON 导入">📤 导入</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">知识框架目录</div>
+    <div class="nav-list" id="navList"></div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="content-header" id="contentHeader">
+      <div class="breadcrumb" id="breadcrumb">首页</div>
+      <div class="content-title" id="contentTitle">📚 知识库总览</div>
+      <div class="toolbar" id="toolbar" style="display:none">
+        <button class="filter-btn active" onclick="setFilter('all',this)">全部</button>
+        <button class="filter-btn" onclick="setFilter('我司产品',this)">我司产品</button>
+        <button class="filter-btn" onclick="setFilter('竞品',this)">竞品</button>
+        <button class="filter-btn" onclick="setFilter('规范标准',this)">规范标准</button>
+        <button class="filter-btn" onclick="setFilter('工程案例',this)">工程案例</button>
+        <select class="sort-select" onchange="handleSort(this.value)">
+          <option value="newest">最新创建</option>
+          <option value="oldest">最早创建</option>
+          <option value="title">标题排序</option>
+        </select>
+      </div>
+    </div>
+    <div id="mainContent" class="card-grid"></div>
+  </div>
+
+  <!-- DETAIL PANEL -->
+  <div class="detail-panel hidden" id="detailPanel">
+    <div class="detail-header">
+      <div id="detailIcon" style="font-size:20px"></div>
+      <div>
+        <div id="detailTitle" style="font-size:14px;font-weight:700;color:var(--text)"></div>
+        <div id="detailCat" style="font-size:11px;color:var(--text3);margin-top:2px"></div>
+      </div>
+      <button class="detail-close" onclick="closeDetail()">✕</button>
+    </div>
+    <div class="detail-body" id="detailBody"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div style="font-size:18px">📝</div>
+      <div class="modal-title">新建知识条目</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">标题 <span class="req">*</span></label>
+        <input class="form-input" id="f-title" placeholder="知识点名称">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">所属模块 <span class="req">*</span></label>
+          <select class="form-select" id="f-module"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">类型</label>
+          <select class="form-select" id="f-type">
+            <option>知识理论</option>
+            <option>我司产品</option>
+            <option>竞品</option>
+            <option>规范标准</option>
+            <option>工程案例</option>
+            <option>项目方案</option>
+            <option>故障处理</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">内容摘要 <span class="req">*</span></label>
+        <textarea class="form-textarea" id="f-content" placeholder="输入知识内容、技术要点、参数说明等..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">技术参数 / 规格</label>
+        <textarea class="form-textarea" id="f-params" placeholder="电压等级、功率、型号规格等技术参数（选填）" style="min-height:70px"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">品牌 / 厂商</label>
+          <input class="form-input" id="f-brand" placeholder="如：平高电气、ABB、西门子">
+        </div>
+        <div class="form-group">
+          <label class="form-label">适用场景</label>
+          <input class="form-input" id="f-scene" placeholder="如：农网、工业园区、变电站">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">标签（用逗号分隔）</label>
+        <input class="form-input" id="f-tags" placeholder="如：储能, 并网, 低电压治理, 国网">
+      </div>
+      <div class="form-group">
+        <label class="form-label">来源 / 参考资料</label>
+        <input class="form-input" id="f-source" placeholder="书籍、厂家手册、国标、项目经验等">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">取消</button>
+      <button class="btn-save" onclick="saveEntry()">保存条目</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+const MODULES = [
+  { id:'overview', label:'总览', icon:'🏠', color:'var(--accent)', chapter:null },
+  { id:'1', label:'电气基础理论', icon:'⚡', color:'var(--accent)', chapter:'基础' },
+  { id:'1.1', label:'电路理论', icon:'🔌', color:'var(--accent)', chapter:null, parent:'1' },
+  { id:'1.2', label:'电磁场理论', icon:'🧲', color:'var(--accent)', chapter:null, parent:'1' },
+  { id:'1.3', label:'电机学', icon:'⚙️', color:'var(--accent)', chapter:null, parent:'1' },
+  { id:'1.4', label:'电力电子技术', icon:'💡', color:'var(--accent)', chapter:null, parent:'1' },
+  { id:'1.5', label:'信号与控制基础', icon:'📡', color:'var(--accent)', chapter:null, parent:'1' },
+  { id:'2', label:'电力系统', icon:'🏭', color:'var(--green)', chapter:'核心' },
+  { id:'2.1', label:'发电技术', icon:'🔋', color:'var(--green)', chapter:null, parent:'2' },
+  { id:'2.2', label:'输电技术', icon:'🗼', color:'var(--green)', chapter:null, parent:'2' },
+  { id:'2.3', label:'变电技术', icon:'🔧', color:'var(--green)', chapter:null, parent:'2' },
+  { id:'2.4', label:'配电技术', icon:'🔗', color:'var(--green)', chapter:null, parent:'2' },
+  { id:'2.5', label:'用电技术', icon:'🏠', color:'var(--green)', chapter:null, parent:'2' },
+  { id:'2.6', label:'电力系统分析', icon:'📊', color:'var(--green)', chapter:null, parent:'2' },
+  { id:'2.7', label:'继电保护', icon:'🛡️', color:'var(--green)', chapter:null, parent:'2' },
+  { id:'3', label:'电气自动化', icon:'🤖', color:'var(--purple)', chapter:'核心' },
+  { id:'3.1', label:'PLC技术', icon:'🖥️', color:'var(--purple)', chapter:null, parent:'3' },
+  { id:'3.2', label:'变频器技术', icon:'📶', color:'var(--purple)', chapter:null, parent:'3' },
+  { id:'3.3', label:'工业通信', icon:'📡', color:'var(--purple)', chapter:null, parent:'3' },
+  { id:'3.4', label:'SCADA与DCS', icon:'🖧', color:'var(--purple)', chapter:null, parent:'3' },
+  { id:'3.5', label:'运动控制', icon:'🎯', color:'var(--purple)', chapter:null, parent:'3' },
+  { id:'3.6', label:'工业机器人', icon:'🦾', color:'var(--purple)', chapter:null, parent:'3' },
+  { id:'4', label:'弱电与智能化', icon:'📶', color:'#06b6d4', chapter:'应用' },
+  { id:'4.1', label:'综合布线与网络', icon:'🌐', color:'#06b6d4', chapter:null, parent:'4' },
+  { id:'4.2', label:'安防系统', icon:'📷', color:'#06b6d4', chapter:null, parent:'4' },
+  { id:'4.3', label:'楼宇自控BA/BAS', icon:'🏢', color:'#06b6d4', chapter:null, parent:'4' },
+  { id:'4.4', label:'消防自动化', icon:'🧯', color:'#06b6d4', chapter:null, parent:'4' },
+  { id:'4.5', label:'智能照明控制', icon:'💡', color:'#06b6d4', chapter:null, parent:'4' },
+  { id:'4.6', label:'物联网IoT应用', icon:'🌐', color:'#06b6d4', chapter:null, parent:'4' },
+  { id:'5', label:'新能源与储能', icon:'☀️', color:'var(--gold)', chapter:'应用' },
+  { id:'5.1', label:'光伏发电', icon:'☀️', color:'var(--gold)', chapter:null, parent:'5' },
+  { id:'5.2', label:'风力发电', icon:'💨', color:'var(--gold)', chapter:null, parent:'5' },
+  { id:'5.3', label:'储能技术', icon:'🔋', color:'var(--gold)', chapter:null, parent:'5' },
+  { id:'5.4', label:'氢能与燃料电池', icon:'⚗️', color:'var(--gold)', chapter:null, parent:'5' },
+  { id:'5.5', label:'微电网与虚拟电厂', icon:'🕸️', color:'var(--gold)', chapter:null, parent:'5' },
+  { id:'5.6', label:'碳中和与双碳政策', icon:'🌱', color:'var(--gold)', chapter:null, parent:'5' },
+  { id:'6', label:'电能质量与低电压治理', icon:'📉', color:'var(--red)', chapter:'专项' },
+  { id:'6.1', label:'电能质量问题分类', icon:'📋', color:'var(--red)', chapter:null, parent:'6' },
+  { id:'6.2', label:'无功补偿SVC/SVG', icon:'⚡', color:'var(--red)', chapter:null, parent:'6' },
+  { id:'6.3', label:'谐波治理APF', icon:'〰️', color:'var(--red)', chapter:null, parent:'6' },
+  { id:'6.4', label:'低电压治理技术路线', icon:'📈', color:'var(--red)', chapter:null, parent:'6' },
+  { id:'6.5', label:'调压设备OLTC/SVR', icon:'🎚️', color:'var(--red)', chapter:null, parent:'6' },
+  { id:'6.6', label:'柔性直流配电', icon:'🔄', color:'var(--red)', chapter:null, parent:'6' },
+  { id:'6.7', label:'工程案例库', icon:'📁', color:'var(--red)', chapter:null, parent:'6' },
+  { id:'7', label:'工业电气与成套设备', icon:'🏗️', color:'#f97316', chapter:'专项' },
+  { id:'7.1', label:'高低压开关柜', icon:'🗄️', color:'#f97316', chapter:null, parent:'7' },
+  { id:'7.2', label:'配电变压器', icon:'🔧', color:'#f97316', chapter:null, parent:'7' },
+  { id:'7.3', label:'电动机控制中心MCC', icon:'⚙️', color:'#f97316', chapter:null, parent:'7' },
+  { id:'7.4', label:'UPS与应急电源', icon:'🔌', color:'#f97316', chapter:null, parent:'7' },
+  { id:'7.5', label:'电气成套设计规范', icon:'📐', color:'#f97316', chapter:null, parent:'7' },
+  { id:'8', label:'电气规范与标准', icon:'📋', color:'#ec4899', chapter:'规范' },
+  { id:'8.1', label:'国家标准GB系列', icon:'🇨🇳', color:'#ec4899', chapter:null, parent:'8' },
+  { id:'8.2', label:'行业标准DL/T', icon:'📜', color:'#ec4899', chapter:null, parent:'8' },
+  { id:'8.3', label:'国网企标Q/GDW', icon:'🏛️', color:'#ec4899', chapter:null, parent:'8' },
+  { id:'8.4', label:'国际标准IEC/IEEE', icon:'🌍', color:'#ec4899', chapter:null, parent:'8' },
+  { id:'8.5', label:'施工与验收规范', icon:'🔨', color:'#ec4899', chapter:null, parent:'8' },
+  { id:'8.6', label:'电气制图标准', icon:'✏️', color:'#ec4899', chapter:null, parent:'8' },
+  { id:'9', label:'产品知识库', icon:'🏷️', color:'var(--accent2)', chapter:'产品' },
+  { id:'9.1', label:'平高电气产品线★', icon:'⭐', color:'var(--gold)', chapter:null, parent:'9' },
+  { id:'9.2', label:'高压开关设备市场', icon:'🔌', color:'var(--accent2)', chapter:null, parent:'9' },
+  { id:'9.3', label:'储能与新能源设备', icon:'🔋', color:'var(--accent2)', chapter:null, parent:'9' },
+  { id:'9.4', label:'自动化控制设备', icon:'🤖', color:'var(--accent2)', chapter:null, parent:'9' },
+  { id:'9.5', label:'电能质量治理设备', icon:'📉', color:'var(--accent2)', chapter:null, parent:'9' },
+  { id:'9.6', label:'竞品对比与选型', icon:'⚖️', color:'var(--accent2)', chapter:null, parent:'9' },
+  { id:'10', label:'项目与方案库', icon:'📁', color:'#14b8a6', chapter:'项目' },
+  { id:'10.1', label:'设计方案模板', icon:'📐', color:'#14b8a6', chapter:null, parent:'10' },
+  { id:'10.2', label:'投标文件参考', icon:'📄', color:'#14b8a6', chapter:null, parent:'10' },
+  { id:'10.3', label:'国网项目流程', icon:'🏛️', color:'#14b8a6', chapter:null, parent:'10' },
+  { id:'10.4', label:'项目案例归档', icon:'🗂️', color:'#14b8a6', chapter:null, parent:'10' },
+  { id:'10.5', label:'技术报价参考', icon:'💰', color:'#14b8a6', chapter:null, parent:'10' },
+];
+
+// ── DEFAULT DATA (from power industry panorama) ──
+const DEFAULT_ENTRIES = [
+  // ── 发电行业 ──
+  { id:1001, title:'长江电力', module:'2.1', type:'竞品', brand:'长江电力', scene:'水力发电运营',
+    content:'核心业务：水力发电运营，拥有三峡、葛洲坝等水电站。\n核心优势：全球最大水电上市公司，现金流稳定，高股息。\n绿电属性：属于稳定高股息绿电标的，现金流强，抗周期能力强。',
+    params:'装机容量：约7169万千瓦\n主要电站：三峡、葛洲坝、溪洛渡、向家坝', tags:'水电,绿电,发电,长江', source:'电力全景图', date:'2024/1/1' },
+  { id:1002, title:'中国核电', module:'2.1', type:'竞品', brand:'中国核电', scene:'核能发电运营',
+    content:'核心业务：核能发电运营与核电项目建设。\n核心优势：核电龙头，技术领先，成长确定性高。\n绿电属性：核电为基荷电源，稳定成长，低碳属性强。',
+    params:'在运机组：约27台\n装机容量：约2543万千瓦', tags:'核电,绿电,发电,基荷', source:'电力全景图', date:'2024/1/1' },
+  { id:1003, title:'华能国际', module:'2.1', type:'竞品', brand:'华能国际', scene:'综合能源发电',
+    content:'核心业务：火电、风电、光伏发电及综合能源。\n核心优势：装机规模大，清洁能源转型加速。\n发电结构：以火电为主，积极向清洁能源转型。',
+    params:'总装机容量：约1.2亿千瓦\n清洁能源占比：持续提升中', tags:'火电,风电,光伏,综合能源,发电', source:'电力全景图', date:'2024/1/1' },
+  { id:1004, title:'三峡能源', module:'2.1', type:'竞品', brand:'三峡能源', scene:'风电光伏运营',
+    content:'核心业务：风电、光伏发电运营。\n核心优势：新能源装机快速增长，资源优质，三峡集团新能源旗舰平台。\n特点：海上风电优势明显，陆上+海上双轮驱动。',
+    params:'装机容量：超3000万千瓦\n风电/光伏并举', tags:'风电,光伏,新能源,绿电', source:'电力全景图', date:'2024/1/1' },
+  { id:1005, title:'龙源电力', module:'2.1', type:'竞品', brand:'龙源电力', scene:'风电开发运营',
+    content:'核心业务：风电开发与运营。\n核心优势：全球最大风电运营商之一，国能集团旗下。\n特点：陆上风电积累深厚，海上风电布局持续扩张。',
+    params:'装机容量：约3000万千瓦以上', tags:'风电,绿电,风电运营', source:'电力全景图', date:'2024/1/1' },
+  { id:1006, title:'太阳能（股票）', module:'2.1', type:'竞品', brand:'太阳能', scene:'光伏发电运营',
+    content:'核心业务：光伏发电运营。\n核心优势：光伏电站规模领先，品牌影响力强，中国节能旗下。\n特点：分布式+集中式并举，绿电交易受益明显。',
+    params:'运营光伏电站：遍布全国多省', tags:'光伏,绿电,分布式,集中式', source:'电力全景图', date:'2024/1/1' },
+
+  // ── 电网与输配电 ──
+  { id:1007, title:'国电南瑞', module:'2.4', type:'竞品', brand:'国电南瑞', scene:'电网自动化调度',
+    content:'核心业务：电网自动化、继电保护、电力信息化。\n核心优势：国内电网信息化龙头，技术领先，国家电网旗下核心企业。\n主要产品：调度自动化系统、继电保护装置、电力信息化平台。',
+    params:'市场地位：电网自动化/调度系统国内第一\n客户：国家电网、南方电网', tags:'电网自动化,继电保护,调度,信息化', source:'电力全景图', date:'2024/1/1' },
+  { id:1008, title:'许继电气', module:'2.7', type:'竞品', brand:'许继电气', scene:'电力系统自动化',
+    content:'核心业务：电力系统自动化、继电保护设备。\n核心优势：继电保护龙头，产品技术领先，国家电网旗下。\n主要产品：继电保护装置、直流输电控制保护、智能变电站系统。',
+    params:'特色：直流输电控制保护系统领先\n代表工程：张北柔直工程', tags:'继电保护,自动化,柔直,直流输电', source:'电力全景图', date:'2024/1/1' },
+  { id:1009, title:'平高电气（我司）', module:'9.1', type:'我司产品', brand:'平高电气', scene:'高压开关设备/储能/新能源并网',
+    content:'核心业务：高压开关、电力装备制造，积极布局储能与新能源。\n核心优势：特高压技术领先，设备可靠性高，国家电网旗下核心装备企业。\n主要产品线：GIS/AIS组合电器、断路器、隔离开关、储能变流器PCS、柔直换流阀。\n战略方向：深化特高压装备优势，拓展储能、新能源并网、海上风电装备新业务。',
+    params:'高压开关：72.5kV～1100kV全系列\n储能PCS：50kW模块化储能变流器\n代表工程：宁东共享储能电站（首个）', tags:'平高电气,高压开关,GIS,储能,特高压,我司', source:'电力全景图', date:'2024/1/1' },
+  { id:1010, title:'中国西电', module:'7.1', type:'竞品', brand:'中国西电', scene:'输配电设备制造',
+    content:'核心业务：输配电设备制造、电气工程服务。\n核心优势：配电设备龙头，产品线齐全，与平高电气同为特高压一次设备主要供应商。\n主要产品：变压器、高压开关、GIS、电抗器。',
+    params:'电压等级：110kV～1000kV\n市场：国内外电网工程', tags:'高压开关,GIS,变压器,特高压,输配电', source:'电力全景图', date:'2024/1/1' },
+  { id:1011, title:'思源电气', module:'7.2', type:'竞品', brand:'思源电气', scene:'高压设备/输配电',
+    content:'核心业务：输配电设备、工程及服务。\n核心优势：高压设备龙头，技术创新能力强，民营企业中的佼佼者。\n主要产品：高压开关、互感器、避雷器、智能变电站系统。',
+    params:'特色：民营高压设备龙头\n产品：35kV～500kV', tags:'高压设备,输配电,互感器,智能变电站', source:'电力全景图', date:'2024/1/1' },
+  { id:1012, title:'特变电工', module:'7.2', type:'竞品', brand:'特变电工', scene:'变压器/新能源EPC',
+    content:'核心业务：变压器制造、输变电工程、新能源EPC。\n核心优势：特高压变压器龙头，全球领先，同时布局光伏、储能产业。\n主要产品：特高压变压器、换流变压器、光伏逆变器、储能系统。',
+    params:'变压器：全球产能最大之一\n新能源：光伏EPC及储能集成', tags:'变压器,特高压,换流变,新能源EPC', source:'电力全景图', date:'2024/1/1' },
+  { id:1013, title:'四方股份', module:'2.7', type:'竞品', brand:'四方股份', scene:'电力系统自动化',
+    content:'核心业务：电力系统自动化、继电保护。\n核心优势：继电保护龙头，技术实力强，民营电力自动化代表企业。\n主要产品：继电保护装置、安全稳定控制系统、智能变电站。',
+    params:'特色：民营继保龙头\n产品覆盖：各电压等级', tags:'继电保护,自动化,安稳控制', source:'电力全景图', date:'2024/1/1' },
+
+  // ── 风电细分 ──
+  { id:1014, title:'金风科技', module:'5.2', type:'竞品', brand:'金风科技', scene:'风力发电机组研发制造',
+    content:'核心业务：风力发电机组研发与制造。\n核心优势：全球风电整机龙头，技术领先，直驱永磁路线代表。\n产品特点：直驱永磁机组，维护成本低，可靠性高。',
+    params:'主力机型：6MW～16MW及以上\n市场：陆上+海上风电全覆盖', tags:'风电整机,直驱,风机,海上风电', source:'电力全景图', date:'2024/1/1' },
+  { id:1015, title:'明阳智能', module:'5.2', type:'竞品', brand:'明阳智能', scene:'风力发电机组制造',
+    content:'核心业务：风力发电机组研发与制造。\n核心优势：海上风电领先，创新能力强，半直驱技术路线代表。\n特点：海上风电优势突出，大容量机型布局领先。',
+    params:'主力机型：8MW～16MW+\n特色：半直驱技术，海上风电龙头之一', tags:'风电整机,半直驱,海上风电', source:'电力全景图', date:'2024/1/1' },
+  { id:1016, title:'中材科技', module:'5.2', type:'竞品', brand:'中材科技', scene:'风电叶片制造',
+    content:'核心业务：风电叶片、复合材料制品。\n核心优势：风电叶片龙头，材料技术领先，配套主流整机厂商。\n产品：各规格风电叶片，最长超100米。',
+    params:'叶片长度：50m～110m+\n客户：金风、明阳、维斯塔斯等', tags:'风电叶片,复合材料,风电配件', source:'电力全景图', date:'2024/1/1' },
+  { id:1017, title:'东方电缆', module:'5.2', type:'竞品', brand:'东方电缆', scene:'海缆/电力电缆',
+    content:'核心业务：海底电缆、陆缆、电力电缆。\n核心优势：海缆龙头之一，技术壁垒高，深海海缆国内领先。\n特点：受益于海上风电快速发展，海缆需求旺盛。',
+    params:'产品：220kV及以下海底电缆\n应用：海上风电送出工程', tags:'海缆,电力电缆,海上风电,送出工程', source:'电力全景图', date:'2024/1/1' },
+  { id:1018, title:'中天科技', module:'5.2', type:'竞品', brand:'中天科技', scene:'海缆/光纤电缆',
+    content:'核心业务：电力光缆、海底电缆、新能源电缆。\n核心优势：综合线缆龙头，海缆+陆缆+光缆全覆盖。\n特点：电力传输与新能源协同发展。',
+    params:'产品：海底电缆、超导电缆、光纤复合缆', tags:'海缆,电力电缆,光缆,新能源', source:'电力全景图', date:'2024/1/1' },
+
+  // ── 储能与新能源设备 ──
+  { id:1019, title:'阳光电源', module:'5.3', type:'竞品', brand:'阳光电源', scene:'光伏逆变器/储能系统',
+    content:'核心业务：光伏逆变器、储能系统。\n核心优势：光伏逆变器全球领先，储能PCS快速增长，构网型储能技术先进。\n代表产品：组串式逆变器、储能变流器PCS、全球首个海上构网型储能项目。',
+    params:'光伏逆变器：全球出货量前三\n储能PCS：构网型，毫秒级响应\n出货量：2023年PCS出货全球前列', tags:'光伏逆变器,储能PCS,构网型,新能源', source:'电力全景图', date:'2024/1/1' },
+  { id:1020, title:'宁德时代', module:'5.3', type:'竞品', brand:'宁德时代', scene:'储能电池/新能源解决方案',
+    content:'核心业务：储能电池、新能源解决方案。\n核心优势：全球储能电池龙头，技术领先，产业链完善。\n主要产品：磷酸铁锂储能电池、天恒储能系统、船舶电池。',
+    params:'电池类型：磷酸铁锂（主流）\n单体能量密度：持续提升\n循环寿命：≥6000次', tags:'储能电池,磷酸铁锂,新能源,锂电池', source:'电力全景图', date:'2024/1/1' },
+  { id:1021, title:'比亚迪储能', module:'5.3', type:'竞品', brand:'比亚迪', scene:'储能系统/新能源汽车',
+    content:'核心业务：储能系统、新能源汽车及电力解决方案。\n核心优势：储能+电动汽车协同发展，电芯自产，成本优势明显。\n产品：BYD魔方储能系统，液冷技术，系统集成能力强。',
+    params:'储能系统：BYD魔方，5MWh集装箱\n电芯：刀片电池，磷酸铁锂', tags:'储能,磷酸铁锂,新能源汽车,液冷储能', source:'电力全景图', date:'2024/1/1' },
+  { id:1022, title:'国轩高科', module:'5.3', type:'竞品', brand:'国轩高科', scene:'储能电池系统',
+    content:'核心业务：储能电池及系统解决方案。\n核心优势：储能电池技术领先，产业链完善，大众汽车战略入股。\n特点：磷酸铁锂+半固态电池双轨并进。',
+    params:'产品：储能专用电芯、集成系统\n合作：大众汽车、国内外储能项目', tags:'储能电池,磷酸铁锂,半固态电池', source:'电力全景图', date:'2024/1/1' },
+  { id:1023, title:'特锐德', module:'5.3', type:'竞品', brand:'特锐德', scene:'充电桩/箱式变电站',
+    content:'核心业务：箱式变电站、充电桩及储能。\n核心优势：充电桩龙头，智能配电先行者，特来电为旗下充电网络品牌。\n特点：充电桩+储能协同，虚拟电厂潜力大。',
+    params:'充电桩：特来电品牌，全国充电网络\n箱变：模块化智能箱式变电站', tags:'充电桩,箱式变电站,储能,虚拟电厂', source:'电力全景图', date:'2024/1/1' },
+
+  // ── 电力设备与技术 ──
+  { id:1024, title:'东方电气', module:'2.1', type:'竞品', brand:'东方电气', scene:'发电设备/能源工程',
+    content:'核心业务：发电设备制造、能源工程服务。\n核心优势：发电设备龙头，产品覆盖全面，火核水风光氢全覆盖。\n主要产品：汽轮机、发电机、核电设备、风电整机、燃料电池。',
+    params:'产品覆盖：火电/核电/水电/风电/氢能\n代表：华龙一号核电设备供应商', tags:'发电设备,汽轮机,核电,风电,氢能', source:'电力全景图', date:'2024/1/1' },
+  { id:1025, title:'上海电气', module:'2.1', type:'竞品', brand:'上海电气', scene:'发电设备/输配电',
+    content:'核心业务：发电设备、输配电设备制造。\n核心优势：综合能源装备集团，国际化布局广。\n主要产品：燃气轮机、核电设备、风电整机、储能系统。',
+    params:'特色：外资合作深厚（西门子、三菱等）\n布局：火核风光储全覆盖', tags:'发电设备,燃气轮机,核电,风电,储能', source:'电力全景图', date:'2024/1/1' },
+
+  // ── 运维与升级 ──
+  { id:1026, title:'电力行业智能运维与数字化升级', module:'3.4', type:'知识理论', brand:'行业通用', scene:'运维升级/数字化平台',
+    content:'电力运维升级四大方向：\n1. 智能巡检AI赋能：无人机巡检、机器人巡视、AI图像识别缺陷。\n2. 数字化平台数据驱动：设备全生命周期管理、预测性维护。\n3. 升级改造老旧换新：老旧变电站改造、智能化升级。\n4. 全球布局出海拓展：中国电力装备企业加速国际化。\n代表企业：国电南瑞、许继电气、特变电工、思源电气、金盘科技。',
+    params:'技术方向：AI+IoT+数字孪生\n市场：存量改造+增量新建', tags:'智能运维,数字化,AI巡检,电力信息化', source:'电力全景图', date:'2024/1/1' },
+
+  // ── 下游需求 ──
+  { id:1027, title:'AI数据中心电力需求', module:'2.5', type:'知识理论', brand:'行业通用', scene:'AI数据中心/算力基础设施',
+    content:'AI大模型快速发展带来数据中心电力需求爆发式增长。\n核心拉动：AI训练集群、推理芯片（GPU/NPU）耗电量巨大。\n电力配套需求：高可靠UPS、变压器、配电系统、液冷散热。\n受益环节：变压器（特变电工、中国西电）、UPS、精密空调、柔性直流配电。\n预测：全球数据中心用电量将在2030年前翻倍。',
+    params:'单GPU服务器功耗：数百至数千瓦\n大型AI数据中心：数百MW级', tags:'AI数据中心,算力,UPS,变压器,配电', source:'电力全景图', date:'2024/1/1' },
+  { id:1028, title:'新能源并网储能配套需求', module:'5.3', type:'知识理论', brand:'行业通用', scene:'新能源并网/储能配套',
+    content:'新能源大规模并网带来储能配套需求。\n政策背景：国家要求新能源发电按比例配置储能（一般10%~20%）。\n技术需求：电化学储能（锂电为主）、抽水蓄能、PCS变流器、EMS能量管理系统。\n市场规模：2024-2030年储能装机快速增长。\n受益企业：宁德时代、阳光电源、比亚迪、平高电气（储能变流器）。',
+    params:'配储比例：10%~20%（各省要求不同）\n主流技术：磷酸铁锂+PCS', tags:'储能配套,新能源并网,PCS,EMS,磷酸铁锂', source:'电力全景图', date:'2024/1/1' },
+  { id:1029, title:'工业制造园区配电需求', module:'7.3', type:'知识理论', brand:'行业通用', scene:'工业园区配电/MCC',
+    content:'工业制造园区对电气设备的核心需求：\n1. 高可靠性配电系统（双路供电、备自投）\n2. 电动机控制中心MCC（控制各类电机负载）\n3. 变频节能（风机、水泵大量使用变频器）\n4. 电能质量治理（谐波、无功补偿）\n5. 智能电气管理系统\n受益产品：低压开关柜、MCC、变频器、SVG、智能仪表。',
+    params:'典型场景：汽车工厂、半导体厂、化工园区\n可靠性要求：≤0.5小时/年停电', tags:'工业配电,MCC,变频器,电能质量,园区', source:'电力全景图', date:'2024/1/1' },
+  { id:1030, title:'城市轨交配电需求', module:'2.5', type:'知识理论', brand:'行业通用', scene:'城市轨道交通配电',
+    content:'城市轨道交通（地铁/城际铁路）对电气系统的特殊需求：\n1. 牵引供电系统（直流1500V/750V）\n2. 再生制动能量回馈储能\n3. 综合监控SCADA系统\n4. 接触网与受流系统\n5. 变电所自动化\n受益企业：国电南瑞、中国西电、思源电气、特锐德。',
+    params:'牵引电压：直流750V/1500V\n再生制动：储能回收15%~30%能量', tags:'轨道交通,牵引供电,再生制动,储能', source:'电力全景图', date:'2024/1/1' },
+
+  // ── 电力全景核心逻辑 ──
+  { id:1031, title:'电力全景图核心逻辑总结', module:'2', type:'知识理论', brand:'行业通用', scene:'电力行业总览',
+    content:'电力全景图的核心逻辑：\n发电侧绿电化 + 风电设备升级 + 电网投资 + AI算力与新能源共同驱动。\n\n四大核心看点：\n1. 看绿电：水电、核电稳健，风光成长弹性更强\n2. 看风电：整机、海风、海缆与铸锻件更有弹性\n3. 看电网：特高压、配电网、变压器受益投资扩张\n4. 看需求：AI数据中心+新能源并网+电网更新是核心驱动\n\n产业链全景：发电→输电→变电→配电→用电→运维升级，每个环节都有核心技术壁垒和龙头企业。',
+    params:'', tags:'电力全景,产业链,绿电,风电,电网,AI数据中心', source:'电力全景图', date:'2024/1/1' },
+
+  // ── 新能源与未来电力 ──
+  { id:1032, title:'科陆电子', module:'5.3', type:'竞品', brand:'科陆电子', scene:'储能系统/智能电网解决方案',
+    content:'核心业务：储能系统、智能电网解决方案。\n核心优势：储能系统集成能力强，智能电表与储能协同。\n主要产品：集中式储能系统、智能电表、用电信息采集系统。',
+    params:'产品：集装箱储能、工商业储能\n智能电表：国内重要供应商', tags:'储能,智能电表,电网解决方案', source:'电力全景图', date:'2024/1/1' },
+  { id:1033, title:'林洋能源', module:'5.5', type:'竞品', brand:'林洋能源', scene:'智能电表/分布式光伏/储能',
+    content:'核心业务：智能电表、分布式光伏及储能。\n核心优势：智能电表龙头，综合能源服务领先。\n主要产品：智能电能表、分布式光伏系统、储能系统、虚拟电厂平台。',
+    params:'智能电表：国内主要供应商之一\n分布式光伏：农户/工商业屋顶', tags:'智能电表,分布式光伏,储能,虚拟电厂', source:'电力全景图', date:'2024/1/1' },
+  { id:1034, title:'永福股份', module:'5.6', type:'竞品', brand:'永福股份', scene:'电力工程设计/新能源EPC',
+    content:'核心业务：电力工程设计、新能源EPC。\n核心优势：电力工程龙头，新能源经验丰富，中国电信旗下。\n主要业务：电力系统规划设计、变电站设计、新能源电站EPC总承包。',
+    params:'特色：电力工程设计+EPC一体化\n客户：电网企业、新能源开发商', tags:'电力工程,EPC,新能源,变电站设计', source:'电力全景图', date:'2024/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 1.1：电路理论
+  // ════════════════════════════════════════════════
+  { id:2001, title:'基尔霍夫定律与电路基本分析方法', module:'1.1', type:'知识理论', brand:'基础理论', scene:'电路分析与设计',
+    content:'基尔霍夫定律是电路分析的核心基础，包含电流定律KCL和电压定律KVL。\n\nKCL：任意节点，流入电流之和等于流出电流之和，∑I=0。\nKVL：沿任意闭合回路，各段电压代数和为零，∑U=0。\n\n基本分析方法：\n1. 支路电流法：以各支路电流为未知量，列KCL+KVL方程求解\n2. 节点电压法：以节点电压为未知量，列KCL方程，适用于节点少的电路\n3. 网孔电流法：以网孔电流为未知量，列KVL方程，适用于网孔少的电路\n\n电路结构术语：支路（无分支电路）、节点（≥3条支路连接点）、回路（闭合路径）、网孔（不含支路的回路）。',
+    params:'KCL：∑I入=∑I出\nKVL：∑U=0\n节点方程：自电导×节点电压-互电导×相邻节点电压=电流源代数和', tags:'基尔霍夫,KCL,KVL,节点电压,网孔电流,电路分析', source:'电路原理教材', date:'2025/1/1' },
+  { id:2002, title:'叠加定理与戴维南定理', module:'1.1', type:'知识理论', brand:'基础理论', scene:'电路等效与简化',
+    content:'叠加定理：线性电路中，任一支路的电压/电流等于各独立电源单独作用时的代数和。使用要点——电压源不作用时短路，电流源不作用时开路，受控源保留，功率不能叠加。\n\n戴维南定理：任何线性有源二端网络可等效为电压源E₀串联电阻R₀。E₀=开路端电压Uoc，R₀=独立源置零后的输入电阻。\n\n诺顿定理：任何线性有源二端网络可等效为电流源Isc并联电阻R₀。Isc=端口短路电流。\n\n最大功率传输定理：负载获得最大功率的条件是RL=R₀（阻抗匹配），Pmax=E₀²/4R₀。\n\n星三角等效变换：Y→Δ和Δ→Y用于简化复杂电阻网络。',
+    params:'戴维南：Uoc+R₀串联等效\n诺顿：Isc+R₀并联等效\n最大功率：RL=R₀时Pmax=E₀²/4R₀', tags:'叠加定理,戴维南,诺顿,最大功率,等效变换', source:'电路原理教材', date:'2025/1/1' },
+  { id:2003, title:'一阶电路暂态分析', module:'1.1', type:'知识理论', brand:'基础理论', scene:'电路动态响应',
+    content:'一阶RC电路：\n充电过程：uc(t)=E(1-e^(-t/RC))\n放电过程：uc(t)=uc(0)·e^(-t/RC)\n时间常数τ=RC，τ越大过渡过程越长\n\n一阶RL电路：\n电流建立：iL(t)=I(1-e^(-t/(L/R)))\n时间常数τ=L/R\n\n零输入响应：无外部激励，仅由初始储能引起的响应\n零状态响应：初始储能为零，仅由外部激励引起的响应\n完全响应=零输入响应+零状态响应\n\n三要素法：f(t)=f(∞)+[f(0)-f(∞)]e^(-t/τ)，适用于一阶电路任意响应求解。',
+    params:'RC充电：uc(t)=E(1-e^(-t/RC))\nRC放电：uc(t)=uc(0)e^(-t/RC)\nτ=RC或τ=L/R\n三要素：初始值、稳态值、时间常数', tags:'暂态,RC电路,RL电路,时间常数,三要素法', source:'电路原理教材', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 1.2：电磁场理论
+  // ════════════════════════════════════════════════
+  { id:2004, title:'麦克斯韦方程组与电磁场理论', module:'1.2', type:'知识理论', brand:'基础理论', scene:'电磁场分析与电磁兼容',
+    content:'麦克斯韦方程组是经典电磁理论的核心，由四个方程组成：\n\n1. 高斯定律（电）：∮D·dS=Q，电荷是电场的源\n2. 高斯磁定律：∮B·dS=0，无磁单极子\n3. 法拉第电磁感应定律：∮E·dl=-dΦ/dt，变化的磁场产生电场\n4. 安培-麦克斯韦定律：∮H·dl=I+dD/dt，电流和变化的电场产生磁场\n\n麦克斯韦的两大假说：\n- 涡旋电场假说：变化的磁场产生电场\n- 位移电流假说：变化的电场产生磁场\n\n电磁波：联立方程组可推导出波动方程，波速c=1/√(μ₀ε₀)≈3×10⁸m/s，光就是电磁波。',
+    params:'微分形式：∇·D=ρ, ∇·B=0, ∇×E=-∂B/∂t, ∇×H=J+∂D/∂t\n波速：c=3×10⁸m/s\n位移电流：Jd=ε₀∂E/∂t', tags:'麦克斯韦方程组,电磁感应,电磁波,位移电流,高斯定律', source:'电磁场与电磁波教材', date:'2025/1/1' },
+  { id:2005, title:'电磁感应与工程应用', module:'1.2', type:'知识理论', brand:'基础理论', scene:'电磁感应/变压器/电机',
+    content:'法拉第电磁感应定律：感应电动势ε=-dΦ/dt，负号表示感应电流方向总是阻碍磁通变化（楞次定律）。\n\n两种感应电动势：\n- 动生电动势：导体切割磁力线产生，ε=Blv\n- 感生电动势：磁场变化产生涡旋电场\n\n自感与互感：\n- 自感L：线圈自身电流变化引起的感应电动势，εL=-L·dI/dt\n- 互感M：两线圈间电磁感应，ε₂=-M·dI₁/dt\n\n涡流：大块导体在变化磁场中产生涡旋电流——应用（感应加热、电磁炉），危害（变压器铁芯损耗→用硅钢片叠成）。\n趋肤效应：高频电流趋于导体表面，频率越高越显著。',
+    params:'法拉第定律：ε=-dΦ/dt\n自感：εL=-L·dI/dt\n互感：ε₂=-M·dI₁/dt\n涡流损耗：P∝f²B²', tags:'电磁感应,自感互感,涡流,趋肤效应,楞次定律', source:'电磁场教材', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 1.3：电机学
+  // ════════════════════════════════════════════════
+  { id:2006, title:'变压器原理与运行特性', module:'1.3', type:'知识理论', brand:'基础理论', scene:'电力变压器/配电变压器',
+    content:'变压器利用电磁感应原理变换电压等级，由铁芯和绕组组成。\n\n工作原理：\n空载运行：E₁=4.44fN₁Φm，E₂=4.44fN₂Φm，变比k=N₁/N₂≈U₁/U₂₀\n负载运行：磁势平衡I₁N₁+I₂N₂=I₀N₁\n\n等效电路：T形等效电路，折算到一次侧\n参数测定：空载试验→测Rm、Xm、铁耗；短路试验→测Rk、Xk、铜耗\n\n运行特性：\n外特性U₂=f(I₂)→电压调整率ΔU%\n效率特性η=f(I₂)→最高效率条件（可变损耗=不变损耗）\n\n三相变压器：连接组别Yd11等，并联运行条件（变比相等、组别相同、阻抗标幺值相等）\n特殊变压器：自耦变压器、仪用互感器PT/CT',
+    params:'电动势：E=4.44fNΦm\n变比：k=N₁/N₂\n效率：η=P₂/P₁×100%\n频率：50Hz', tags:'变压器,变比,空载损耗,负载损耗,连接组别,Yd11', source:'电机学教材', date:'2025/1/1' },
+  { id:2007, title:'异步电机（感应电机）原理与调速', module:'1.3', type:'知识理论', brand:'基础理论', scene:'电动机驱动/工业拖动',
+    content:'异步电机由定子（三相绕组）和转子（鼠笼式/绕线式）组成，定子旋转磁场在转子中感应电流产生电磁转矩。\n\n核心参数：转差率s=(n₁-n)/n₁，电动机状态0<s<1\n\n等效电路：T形等效电路，转子频率f₂=sf₁，转子电动势E₂s=sE₂\n\n功率流程：P₁→Pem→Pm→P₂\n定子铜耗pCu₁+铁耗pFe\n电磁功率Pem→转子铜耗pCu₂=sPem\n机械功率Pm=(1-s)Pem\n\n机械特性：Tem=f(s)，最大转矩Tmax及临界转差率sm，起动转矩Tst\n\n起动方法：\n鼠笼式：直接起动、Y-△降压、自耦变压器降压、软起动\n绕线式：转子串电阻\n\n调速方法：变频调速VVVF（主流）、变极调速、变转差率调速',
+    params:'同步转速：n₁=60f/p\n转差率：s=(n₁-n)/n₁\n最大转矩：Tmax∝U₁²\n起动电流：直接起动5~7倍IN', tags:'异步电机,感应电机,转差率,变频调速,VVVF,鼠笼式', source:'电机学教材', date:'2025/1/1' },
+  { id:2008, title:'同步电机与直流电机原理', module:'1.3', type:'知识理论', brand:'基础理论', scene:'发电/调速拖动',
+    content:'同步电机：转子转速严格等于同步转速n=60f/p。分凸极式（水轮发电机）和隐极式（汽轮发电机）。\n电枢反应：交轴反应产生转矩，直轴去磁/增磁反应影响电压。\n功角特性：隐极机Pem=(mUE₀/Xs)sinθ，凸极机含磁阻转矩项。\nV形曲线：过励（滞后）→发出无功，欠励（超前）→吸收无功。\n并网条件：电压相等、频率相等、相位一致、相序相同。\n\n直流电机：换向器将绕组交流变为电刷间直流。\n励磁方式：他励、并励、串励、复励。\n感应电动势：Ea=CeΦn，电磁转矩：Tem=CTΦIa\n电枢反应：交轴电枢反应畸变磁场，直轴去磁/增磁。\n调速方法：调压调速（恒转矩）、调磁调速（恒功率）。',
+    params:'同步转速：n=60f/p\n同步电抗：Xs=Xa+Xσ\n直流：Ea=CeΦn, Tem=CTΦIa\n调速：调压(恒转矩)/调磁(恒功率)', tags:'同步电机,直流电机,电枢反应,V形曲线,功角特性', source:'电机学教材', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 1.4：电力电子技术
+  // ════════════════════════════════════════════════
+  { id:2009, title:'电力电子器件与四大变换', module:'1.4', type:'知识理论', brand:'基础理论', scene:'电力变换/驱动/电源',
+    content:'电力电子技术利用功率半导体器件的开关作用对电能进行变换和控制。\n\n四大变换类型：\nAC→DC 整流（交流变直流）\nDC→AC 逆变（直流变交流）\nDC→DC 斩波（直流电压升降）\nAC→AC 交流变换（调压/变频）\n\n核心器件演进：\n功率二极管→晶闸管SCR→GTO→Power MOSFET→IGBT→SiC/GaN宽禁带\nIGBT是当前主流：MOSFET高输入阻抗+BJT低导通压降，用于逆变器、电机驱动、电动汽车。\n\n整流电路：单相桥式、三相桥式全控整流。控制角α、换相重叠角γ。\n逆变电路：电压型VSI（直流侧并联电容）、电流型CSI（直流侧串联电感）。\nPWM控制：SPWM（正弦脉宽调制）、SVPWM（空间矢量）、SHEPWM（谐波消除）。',
+    params:'IGBT：电压驱动，中高频大功率主流\nSiC/GaN：宽禁带，高频高温高效\nSPWM：载波+调制波比较\nSVPWM：电压利用率高，谐波小', tags:'IGBT,整流,逆变,PWM,SPWM,SVPWM,电力电子器件', source:'电力电子技术教材', date:'2025/1/1' },
+  { id:2010, title:'DC-DC变换电路与软开关技术', module:'1.4', type:'知识理论', brand:'基础理论', scene:'开关电源/储能变流器',
+    content:'DC-DC变换（直流斩波）：\n\n非隔离型基本拓扑：\nBuck降压：Vo=D·Vi，占空比D\nBoost升压：Vo=Vi/(1-D)\nBuck-Boost升降压：Vo=-D/(1-D)·Vi\nCuk、SEPIC、Zeta等\n\n隔离型拓扑：\n正激Forward、反激Flyback、推挽Push-Pull\n半桥Half-Bridge、全桥Full-Bridge\nLLC谐振变换器（高效率、宽范围）\n\n工作模式：\nCCM（电流连续模式）\nDCM（电流断续模式）\nBCM（临界连续）\n\n软开关技术：\n硬开关问题：开关损耗、EMI\nZVS（零电压开关）\nZCS（零电流开关）\n移相全桥ZVS、LLC谐振',
+    params:'Buck：Vo=D·Vi\nBoost：Vo=Vi/(1-D)\n效率：现代DC-DC可达95%~98%\n频率：100kHz~数MHz', tags:'DC-DC,Buck,Boost,LLC谐振,软开关,ZVS,ZCS', source:'电力电子技术教材', date:'2025/1/1' },
+  { id:2011, title:'逆变器PWM控制策略', module:'1.4', type:'知识理论', brand:'基础理论', scene:'光伏逆变器/电机驱动/储能',
+    content:'逆变器是电力电子核心设备，将直流电转换为交流电。\n\nPWM控制技术：\n1. 正弦脉宽调制SPWM：用正弦调制波与三角载波比较产生脉冲，消去低次谐波\n2. 电压空间矢量PWM（SVPWM）：以六开关八种开关状态合成任意电压矢量，电压利用率比SPWM高15%\n3. 特定谐波消除PWM（SHEPWM）：预先计算开关角，消除指定次谐波\n\n调制方式：\n同步调制：载波比N=常数，三相波形对称\n异步调制：载波频率固定，调制波频率变化\n分段同步调制：低频异步+高频同步\n\n多电平逆变器：\n二极管钳位型（NPC）\n飞跨电容型\n级联H桥型\n用于中高压大容量场合（SVG、高压变频器）',
+    params:'载波比N=fc/fr\n调制度M=Ur/Uc\nSVPWM电压利用率：1\n多电平：3电平~数十电平', tags:'SPWM,SVPWM,SHEPWM,多电平逆变器,载波比', source:'电力电子技术教材', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 1.5：信号与控制基础
+  // ════════════════════════════════════════════════
+  { id:2012, title:'自动控制原理基础', module:'1.5', type:'知识理论', brand:'基础理论', scene:'控制系统分析与设计',
+    content:'自动控制是在无人直接参与下使被控对象按预定规律运行。\n\n开环控制vs闭环控制：\n开环：控制精度低，无抗干扰能力\n闭环：有反馈，精度高，稳定性需分析\n\n传递函数：G(s)=输出/输入，s域描述系统特性\n典型环节：比例P、积分I、微分D、惯性、振荡、延迟\n\n时域分析：\n一阶系统：时间常数T，调节时间ts≈3T\n二阶系统：阻尼比ζ、自然频率ωn\nζ>1过阻尼，ζ=1临界阻尼，0<ζ<1欠阻尼\n\n频域分析：\n幅频特性、相频特性\n穿越频率ωc、相位裕度γ、幅值裕度Kg\n\nPID控制：P消除稳态误差（但有超调），I消除静差，D改善动态\n稳定性判据：劳斯判据、奈奎斯特判据、根轨迹法',
+    params:'传递函数：G(s)=C(s)/R(s)\n二阶系统：ωn, ζ\nPID：u(t)=Kp·e+Ki∫edt+Kd·de/dt\n稳态误差：ess=lim s·E(s)', tags:'传递函数,PID控制,闭环控制,稳定判据,时域分析', source:'自动控制原理教材', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 2.2：输电技术
+  // ════════════════════════════════════════════════
+  { id:2013, title:'交流输电与直流输电技术', module:'2.2', type:'知识理论', brand:'行业通用', scene:'电力传输/电网规划',
+    content:'输电技术将电能从发电厂送至负荷中心。\n\n交流输电：\n我国电压等级：3kV~1000kV\n500kV/330kV/220kV——大系统主干线\n110kV——中小系统/大系统二次网络\n35kV——城市/工业/农村网络\n1000kV及以上——特高压\n导线换位：使三相参数对称\n自然功率：线路分布电容产无功与串联阻抗消耗无功平衡时的传输功率\n\n直流输电HVDC：\n特点：潮流可控，远距离无稳定问题，适合跨海/跨区\n换流站：整流站（AC→DC）+逆变站（DC→AC）\n交直流混合系统：可互联不同频率电网\n\n特高压：1000kV交流/±800kV直流及以上，容量大、距离远、损耗低。',
+    params:'交流电压等级：10/35/110/220/330/500/750/1000kV\n直流电压等级：±400/±500/±660/±800/±1100kV\n特高压输电距离：>1000km', tags:'输电,交流输电,直流输电,HVDC,特高压,电压等级', source:'电力系统教材', date:'2025/1/1' },
+  { id:2014, title:'输电线路结构与参数', module:'2.2', type:'知识理论', brand:'行业通用', scene:'线路设计/施工/运维',
+    content:'架空线路：\n导线：LGJ钢芯铝绞线，传导电流\n避雷线：钢绞线，引雷入地\n杆塔：支撑导线避雷线（铁塔/水泥杆/钢管杆）\n绝缘子：针式/悬式/棒式，保障绝缘\n金具：固定、悬挂、连接、保护\n横担：支撑导线\n接地装置：保障安全\n\n电缆线路：\n导体+绝缘层+保护层\n附件：接线盒、终端盒\n\n输电线路参数：\n电阻R：导线直流电阻\n电抗X：电感效应，与导线间距相关\n电纳B：对地电容\n电导G：绝缘泄漏和电晕损耗\n\n等值电路：∏型等值电路，用于潮流计算。',
+    params:'LGJ钢芯铝绞线：铝绞线+钢芯\n分裂导线：2/4/6/8分裂\n电晕：导线表面电场超过空气击穿强度\n雷击：避雷线+接地装置防护', tags:'架空线路,电缆,杆塔,绝缘子,分裂导线,电晕', source:'电力系统教材', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 2.3：变电技术
+  // ════════════════════════════════════════════════
+  { id:2015, title:'变电站主接线与一次设备', module:'2.3', type:'知识理论', brand:'行业通用', scene:'变电站设计/运维',
+    content:'变电站是电力系统的枢纽，完成电压变换和电能分配。\n\n分类：\n枢纽变电站（330~500kV）→汇集大电源\n中间变电站（220~330kV）→交换功率\n地区变电站（110~220kV）→地区供电\n终端变电站（110kV及以下）→直接向用户供电\n\n主接线方式：\n单母线/单母线分段\n双母线/双母线分段\n一台半断路器接线（3/2接线）\n桥形接线（内桥/外桥）\n\n一次设备：\n变压器：变换电压\n断路器：通断负荷+切断故障电流\n隔离开关：形成明显断开点（无灭弧能力）\nCT/PT：电流/电压互感器\n避雷器：防过电压\n母线：汇集和分配电能\n\n中性点接地方式：\n直接接地（大电流系统）\n不接地（小电流系统）\n经消弧线圈接地',
+    params:'主接线：单母线/双母线/3/2接线\nGIS：气体绝缘组合电器\n避雷器：氧化锌MOA\n消弧线圈：补偿电容电流', tags:'变电站,主接线,断路器,隔离开关,GIS,中性点接地', source:'发电厂电气部分教材', date:'2025/1/1' },
+  { id:2016, title:'变电站二次系统与自动化', module:'2.3', type:'知识理论', brand:'行业通用', scene:'变电站调试/运维',
+    content:'二次系统是对一次设备进行控制、保护、监测的辅助系统。\n\n二次系统组成：\n控制系统：控制断路器分合\n信号系统：位置信号、警报信号\n测量系统：表计、变送器\n同步系统：保证并网操作（同压、同频、同相）\n保护设备：继电保护装置\n\n综自系统（综合自动化）：\n通过计算机技术、通信技术将变电站二次功能集成\n结构：站控层→间隔层→过程层\n通信标准：IEC 61850（数字化变电站核心标准）\n功能：数据采集、监控、保护、远动、VQC\n\n智能变电站：\n电子式互感器ECT/EVT\n智能终端\nGOOSE跳闸、SV采样值传输\n合并单元MU',
+    params:'IEC 61850：变电站通信标准\nGOOSE：通用面向对象变电站事件\nSV：采样值\nMMS：制造报文规范', tags:'二次系统,综自,智能变电站,IEC61850,GOOSE,SV', source:'变电站自动化教材', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 2.6：电力系统分析
+  // ════════════════════════════════════════════════
+  { id:2017, title:'电力系统潮流计算', module:'2.6', type:'知识理论', brand:'行业通用', scene:'系统规划/运行调度',
+    content:'潮流计算是电力系统最基本的计算，用于确定系统稳态运行参数。\n\n计算目的：\n各节点电压（幅值+相角）\n各支路功率（有功+无功）\n系统功率分布和损耗\n\n节点类型：\nPQ节点：已知P、Q，求V、θ（负荷节点）\nPV节点：已知P、V，求Q、θ（发电机节点）\n平衡节点/Vθ节点：已知V、θ，求P、Q（参考节点）\n\n计算方法：\n高斯-赛德尔法（早期，收敛慢）\n牛顿-拉夫逊法（主流，平方收敛）\nPQ分解法（快速解耦，适合高压网）\n\n收敛判据：ΔP、ΔQ小于给定门槛值\n\n应用：电网规划、运行方式制定、无功优化、网损分析',
+    params:'节点功率：S=P+jQ\n牛顿法：修正方程J·ΔX=ΔF\nPQ分解法：B\'和B"常数矩阵\n收敛门槛：通常10⁻⁴~10⁻⁶', tags:'潮流计算,牛顿拉夫逊,PQ分解,节点类型,功率平衡', source:'电力系统分析教材', date:'2025/1/1' },
+  { id:2018, title:'电力系统短路计算与稳定性', module:'2.6', type:'知识理论', brand:'行业通用', scene:'系统设计/保护整定',
+    content:'短路计算：\n\n短路类型：三相短路、两相短路、两相接地短路、单相接地短路\n三相短路最严重，单相接地最常见\n\n标幺值法：选定基准值，将各参数换算为标幺值，简化计算\n对称分量法：将不对称三相量分解为正序、负序、零序\n\n短路电流组成：\n周期分量（稳态短路电流）\n非周期分量（衰减直流分量）\n冲击电流：短路后约半个周期出现，用于校验设备动稳定\n\n电力系统稳定性：\n功角稳定：发电机之间保持同步的能力\n暂态稳定：大扰动后系统保持同步的能力\n小扰动稳定：小扰动后系统恢复稳态的能力\n电压稳定：负荷地区电压可控的能力\n频率稳定：有功平衡时频率可控的能力',
+    params:'冲击电流：ish=√2·Ksh·I"\n短路容量：Sd=√3·Uav·I"\n暂态稳定判据：等面积定则\n功角摇摆：故障切除角<极限切除角', tags:'短路计算,对称分量法,冲击电流,暂态稳定,功角稳定', source:'电力系统分析教材', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 2.7：继电保护（已有部分竞品数据，补技术知识）
+  // ════════════════════════════════════════════════
+  { id:2019, title:'三段式电流保护与零序保护', module:'2.7', type:'知识理论', brand:'行业通用', scene:'线路保护整定',
+    content:'电流保护是输电线路最基本的保护方式。\n\n三段式电流保护：\nI段（无时限电流速断）：按躲过本线路末端最大短路电流整定，保护线路一部分，动作时间0s\nII段（限时电流速断）：与相邻I段配合，保护全线+相邻线路部分，0.3~0.5s\nIII段（定时限过电流）：按躲过最大负荷电流整定，全线+相邻全线后备，阶梯时限\n\n方向性电流保护：双侧电源网络需判断故障方向，功率方向继电器+90°接线\n\n零序电流保护：\n中性点直接接地系统：零序电流保护接地故障\n中性点非直接接地系统：小电流接地选线\n零序电流I段、II段、III段配合\n\n整定计算原则：选择性、灵敏性、速动性配合。',
+    params:'I段：Idz=Krel×Idmax³(1.2~1.3)\nII段：Idz=Krel×Idz_adj(1.1~1.2)\nIII段：Idz=Krel×KMs/Kre×ILmax\n灵敏系数：Klm≥1.3~1.5', tags:'电流保护,速断保护,过流保护,零序保护,方向保护,整定', source:'继电保护教材', date:'2025/1/1' },
+  { id:2020, title:'距离保护与差动保护原理', module:'2.7', type:'知识理论', brand:'行业通用', scene:'高压线路/变压器保护',
+    content:'距离保护（阻抗保护）：\n利用测量阻抗Zm=Um/Im与整定阻抗比较\n故障时测量阻抗降低→阻抗继电器动作\n多段式（一般三段），I、II段主保护，III段后备\n阻抗继电器特性：方向圆、全阻抗圆、偏移圆、多边形\n\n影响因素：过渡电阻（偏大拒动）、分支电流（助增外缩）、系统振荡（闭锁）、电压断线（闭锁）\n\n差动保护：\n基于KCL原理：流入=流出（正常运行），流入≠流出（内部故障）\n\n输电线路纵联差动：\n导引线纵差（短线路）\n高频保护（方向高频、相差高频）\n光纤纵差（当前主流）\n特点：全线速动，无需分段配合\n\n变压器差动保护难点：\n不平衡电流大（励磁涌流6~8倍额定电流含二次谐波）\n比率制动特性+二次谐波制动+波形对称判别',
+    params:'距离I段：Zset=Krel×ZAB\n阻抗圆：动作方程|Zm-Zset|≤|Zset|\n差动：Id=|I₁+I₂|\n制动特性：Id>Kres×Ires+Idz₀', tags:'距离保护,差动保护,阻抗继电器,光纤纵差,比率制动', source:'继电保护教材', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 3.1：PLC技术
+  // ════════════════════════════════════════════════
+  { id:2021, title:'PLC编程基础与梯形图设计', module:'3.1', type:'知识理论', brand:'行业通用', scene:'工业自动化控制',
+    content:'PLC（可编程逻辑控制器）是工业自动化核心控制设备。\n\n工作原理：循环扫描——输入采样→程序执行→输出刷新\n\n编程语言：梯形图LAD、指令语句表STL、顺序功能图SFC、结构化文本ST、功能块图FBD\n\n梯形图基本规则：\n母线左侧接触点，右侧线圈\n串联=与，并联=或\n信号从左到右，自上而下\n避免双线圈\n\n典型电路：\n起保停电路（电机基本控制）\n互锁电路（正反转）\n闪烁电路（双定时器交替）\n单按钮启停\n\n常用指令：\n位逻辑：LD/LDI、AND/ANI、OR/ORI、SET/RST\n定时器：TON（接通延时）、TOF（断开延时）、TONR（保持型）\n计数器：CTU（加）、CTD（减）、CTUD（加减）\n比较、传送、数学运算、程序控制',
+    params:'扫描周期：典型10~100ms\nI/O响应：1~2个扫描周期\nPLC品牌：西门子S7-1200/1500, 三菱FX3U/FX5U\n编程软件：TIA Portal, GX Works', tags:'PLC,梯形图,起保停电路,定时器,计数器,顺序控制', source:'PLC编程教材', date:'2025/1/1' },
+  { id:2022, title:'西门子与三菱PLC对比', module:'3.1', type:'知识理论', brand:'行业通用', scene:'PLC选型/编程应用',
+    content:'西门子PLC：\nS7-200 SMART（小型）、S7-1200（中小型）、S7-1500（高端）\n编程软件：TIA Portal（博途），集成组态/编程/诊断\n编号系统：十进制 I0.0、Q0.0\n通信：Profinet、Profibus、MPI\n适合：欧洲标准体系，大型复杂系统\n\n三菱PLC：\nFX3U（主流小型）、FX5U、Q系列（中大型）\n编程软件：GX Works2（FX/Q系列）、GX Works3（FX5U）\n编号系统：八进制 X0~X7、Y0~Y7\n通信：CC-Link、MELSECNET\n特色：步进顺控SFC指令简洁，日系风格直观\n适合：中小型设备，OEM配套\n\n共同支持IEC 61131-3标准五种编程语言，但实现各有特色。',
+    params:'西门子S7-1200：CPU 1211C~1217C\n三菱FX3U：最多256点I/O\n共同标准：IEC 61131-3\n步进指令：STL（三菱）/SCR（西门子）', tags:'西门子PLC,三菱PLC,TIA Portal,GX Works,S7-1200,FX3U', source:'PLC技术手册', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 3.2：变频器技术
+  // ════════════════════════════════════════════════
+  { id:2023, title:'变频器原理与控制方式', module:'3.2', type:'知识理论', brand:'行业通用', scene:'电机调速/节能改造',
+    content:'变频器VFD将工频电源变换为频率可调的交流电，实现电机变速运行。\n\n基本结构：整流→直流中间电路→逆变→控制电路\n\nV/F控制（恒压频比）：\n保持U/f=常数，磁通恒定\n基频以下恒转矩，基频以上恒功率\n低频需转矩补偿（定子电阻压降补偿）\n特点：开环，简单，适合风机水泵\n\n矢量控制（磁场定向控制）：\nClark变换：三相→两相静止\nPark变换：静止→旋转坐标系\n解耦为励磁分量Im和转矩分量It，分别独立控制\n有速度传感器：高精度\n无速度传感器：省编码器，可靠性高\n特点：闭环，动态响应快，转矩可控\n\n直接转矩控制DTC：定子坐标系直接控制磁链和转矩，运算简单。',
+    params:'V/F：U/f=常数\n矢量控制：Im励磁分量, It转矩分量\nDTC：定子磁链+转矩直接控制\n应用：风机水泵V/F，高精度用矢量', tags:'变频器,V/F控制,矢量控制,直接转矩控制,DTC,变频调速', source:'变频器技术手册', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 3.3：工业通信
+  // ════════════════════════════════════════════════
+  { id:2024, title:'工业通信协议：Modbus与Profinet', module:'3.3', type:'知识理论', brand:'行业通用', scene:'工业网络/设备互联',
+    content:'Modbus：1979年Modicon开发，开源极简，应用最广。\n传输模式：RTU（RS-485二进制，CRC校验）、ASCII、TCP（以太网端口502）\n主从架构，主站轮询从站\n数据模型：线圈DO、离散输入DI、输入寄存器AI、保持寄存器AO\n常用功能码：01读线圈、02读离散输入、03读保持寄存器、04读输入寄存器\n安全缺陷：无认证、无加密、无访问控制\n\nProfinet：西门子主导的工业以太网标准。\n实时等级：TCP/IP(>100ms)→RT(1~10ms)→IRT(250~500μs)\nIRT：硬件时间片调度，微秒级抖动\nGSD文件：设备描述文件\n组态：TIA Portal分配设备名称与IP\n\nEtherCAT：倍福主导，飞行中处理On-the-Fly，微秒级同步\nOPC UA：IT/OT融合，信息建模+安全机制',
+    params:'Modbus RTU：RS-485, ≤115.2kbps\nModbus TCP：端口502\nProfinet IRT：<1μs同步\nEtherCAT：<100ns时钟抖动', tags:'Modbus,Profinet,EtherCAT,OPC UA,工业以太网,RS-485', source:'工业通信技术手册', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 3.4：SCADA与DCS
+  // ════════════════════════════════════════════════
+  { id:2025, title:'SCADA系统与DCS系统架构', module:'3.4', type:'知识理论', brand:'行业通用', scene:'过程监控/生产管理',
+    content:'SCADA（数据采集与监视控制）：\n对分布式现场设备集中监控、报警管理、趋势记录\n典型架构：站控层（服务器/HMI）→通信层→现场层（PLC/RTU）\n应用：电力调度、油气管道、水务\n\nDCS（集散控制系统）：\n专为连续过程控制设计，统一工程环境+高冗余\n核心特征：大量模拟量回路、PID闭环控制\n典型架构：现场仪表→控制站→操作站→历史站\n应用：化工、炼油、发电、制药\n\n关键区别：\nPLC是控制平台，SCADA是监控平台\nDCS是集成化过程控制平台\nSCADA汇聚多个PLC/RTU数据，不执行控制逻辑\n\n普渡模型层级：\nLevel0现场设备→Level1控制(PLC/DCS)→Level2监控(SCADA/HMI)→Level3生产管理(MES)→Level4企业(ERP)',
+    params:'SCADA典型刷新：1~5s\nDCS控制周期：10~1000ms\n通信协议：Modbus/IEC 104/OPC UA\n冗余：双机热备,A/B网冗余', tags:'SCADA,DCS,监控系统,集散控制,普渡模型,远动通信', source:'工业控制系统教材', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 3.5：运动控制
+  // ════════════════════════════════════════════════
+  { id:2026, title:'伺服驱动与步进电机控制', module:'3.5', type:'知识理论', brand:'行业通用', scene:'精密定位/运动控制',
+    content:'运动控制是对机械运动的位置、速度、加速度进行精确控制。\n\n伺服系统：\n组成：控制器+驱动器+伺服电机+反馈编码器\n控制模式：位置控制（脉冲串）、速度控制（模拟量/数字量）、转矩控制\n三环结构：电流环（最内，最快）→速度环→位置环（最外）\n伺服电机：永磁同步PMSM，高功率密度，高效率\n编码器：增量式/绝对式，17位~23位分辨率\n\n步进电机：\n开环控制，按脉冲数决定位置\n特点：成本低、无累积误差（但可能失步）\n细分驱动：将一步分为多个微步，提高分辨率和平稳性\n\n运动控制方式：\n点到点PTP（仅关心起终点）\n直线插补（各轴协同直线运动）\n圆弧插补（圆弧轨迹）\n连续轨迹CP（平滑路径）',
+    params:'伺服编码器：17~23位/转\n步进细分：64细分可达51200步/转\n脉冲频率：最高500kHz~数MHz\n加减速：S形/T形曲线', tags:'伺服驱动,步进电机,运动控制,编码器,PMSM,插补', source:'运动控制技术教材', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 3.6：工业机器人
+  // ════════════════════════════════════════════════
+  { id:2027, title:'工业机器人基础与编程', module:'3.6', type:'知识理论', brand:'行业通用', scene:'自动化产线/焊接搬运',
+    content:'工业机器人是多关节机械手或多自由度的自动控制设备。\n\n典型结构（六轴串联）：\nJ1旋转（腰部）\nJ2下臂（肩部）\nJ3上臂（肘部）\nJ4~J6腕部（回转/弯曲/旋转）\n\n核心参数：自由度、工作半径、负载能力、重复定位精度\n\n编程方式：\n示教再现（示教器手动示教+回放）\n离线编程（Roboguide/RoboDK等软件仿真）\n\n主要应用：焊接、搬运码垛、喷涂、装配、检测\n\n机器人运动学：\n正运动学：已知各关节角→求末端位姿\n逆运动学：已知末端位姿→求各关节角（多解）\n\n协作机器人：安全碰撞检测，可人机协作\nAGV/AMR：移动机器人用于物流搬运',
+    params:'自由度：6轴（主流）\n重复定位精度：±0.02~±0.1mm\n负载：3~1000kg\n工作半径：500~3700mm\n速度：最高2~10m/s', tags:'工业机器人,六轴机器人,示教编程,协作机器人,AGV', source:'工业机器人技术教材', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 4.1：综合布线与网络
+  // ════════════════════════════════════════════════
+  { id:2028, title:'综合布线系统（PDS）', module:'4.1', type:'知识理论', brand:'行业通用', scene:'智能建筑/弱电工程',
+    content:'综合布线系统是智能建筑的神经基础网络，模块化结构支持语音、数据、视频传输。\n\n六个子系统：\n1. 工作区子系统：信息插座→终端设备\n2. 水平布线子系统：楼层配线间→信息插座\n3. 干线子系统：主配线间→各楼层配线间\n4. 设备间子系统：设备间线缆和跳线\n5. 管理子系统：配线架管理\n6. 建筑群子系统：楼宇间连接\n\n传输介质：\n双绞线：超五类(100MHz)、六类(250MHz)、六A类(500MHz，支持10GbE)\n光纤：多模OM3/OM4（850nm，300~550m）、单模OS2（1310/1550nm, >10km）\n\n标准：TIA/EIA-568、ISO/IEC 11801\n\n趋势：高速度大带宽、智能化管理、绿色节能。',
+    params:'水平布线：最大90m\n光纤主干：10Gbps带宽\nCat6A：支持万兆以太网\n配线架：24口/48口', tags:'综合布线,光纤,双绞线,Cat6A,PDS,信息插座', source:'综合布线系统教材', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 4.2：安防系统
+  // ════════════════════════════════════════════════
+  { id:2029, title:'安防自动化系统（SAS）', module:'4.2', type:'知识理论', brand:'行业通用', scene:'安防监控/门禁/报警',
+    content:'安防系统保障建筑物和人员安全，包括以下子系统：\n\n视频监控CCTV：\n摄像机：枪机（固定监控）、球机（可变焦全方位）、半球（室内安装）\n技术指标：分辨率（400万/800万像素）、夜视能力、智能分析\nAI功能：人脸识别、行为分析、车牌识别、高空抛物检测\n存储：NVR网络录像机，H.265编码节省存储\n\n入侵报警系统：\n探测器类型：点型（门窗磁/振动）、直线型（主动红外/激光）、面型（空间探测）、空间型（微波/超声波/双鉴）\n\n门禁系统：\n读卡器（刷卡/指纹/人脸/虹膜）+电控锁+门磁\n多因子认证+消防联动自动解锁\n\n电子巡更：记录巡逻路径\n停车场管理：车牌识别+车位引导+无感支付',
+    params:'摄像头分辨率：400万~800万像素\nNVR存储：H.265编码节省50%空间\n门禁协议：韦根26/34\n传输：基带/射频/光纤/微波', tags:'视频监控,CCTV,人脸识别,门禁系统,入侵报警,NVR', source:'安防系统技术手册', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 4.3：楼宇自控BA/BAS
+  // ════════════════════════════════════════════════
+  { id:2030, title:'楼宇自控系统（BAS）与节能控制', module:'4.3', type:'知识理论', brand:'行业通用', scene:'楼宇智能化/节能管理',
+    content:'BAS利用计算机和自动控制技术对建筑设备集中监控管理。\n\n监控范围：\n暖通空调HVAC：空调机组、新风机组、冷冻机组、冷却塔\n给排水系统：水泵、水箱、污水池\n供配电系统：变压器、配电柜、发电机组\n照明系统：公共区域照明\n电梯：运行状态、故障报警\n冷热源：锅炉、冷水机组\n\n控制层级：\n现场设备层→控制层（PLC/DDC）→管理层（SCADA）→应用层（HMI）\n\n通信协议：BACnet（楼宇自控专用）、Modbus、OPC UA\n\n节能效果：\n智能空调：能耗降低约30%\n智能照明：能耗降低约25%\n夏季温度上调1℃→减少9%能耗\n预测性维护：减少设备故障停机\n\nBAS+IoT融合：AI优化运行策略，按需供能。',
+    params:'DDC直接数字控制器\nBACnet：楼宇自控国际标准ISO 16484-5\nHVAC占建筑能耗约40%~60%\n温度设定：夏季26℃、冬季20℃', tags:'BAS,楼宇自控,DDC,BACnet,HVAC,节能控制,能效管理', source:'楼宇自动化教材', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 4.4：消防自动化
+  // ════════════════════════════════════════════════
+  { id:2031, title:'消防自动化系统（FAS）与联动控制', module:'4.4', type:'知识理论', brand:'行业通用', scene:'消防设计/施工/验收',
+    content:'FAS实现火灾自动探测、报警和联动控制。\n\n系统组成：\n火灾探测：烟感（离子/光电）、温感、火焰探测器（紫外/红外）\n报警控制：火灾报警控制器（JB-QB系列）、手动报警按钮\n消防联动：应急广播、自动喷淋、防火卷帘、正压送风/排烟\n应急疏散：应急照明、疏散指示、电梯迫降\n\n联动机制：\n火灾探测→报警确认→联动控制\n广播切换应急广播\n防火卷帘下降\n电梯迫降一楼\n非消防电源切断\n正压送风/排烟启动\n门禁系统解锁逃生通道\n\n智能消防技术：\nAI火源定位算法\n物联网实时监测设施状态\n智能疏散系统动态指示逃生路线\n\n标准：GB 50116《火灾自动报警系统设计规范》',
+    params:'烟感：离子式/光电式\n温感：定温/差温/差定温\n防火卷帘：一步降/两步降\n消防水泵：双路电源+自投\n气体灭火：七氟丙烷/IG541', tags:'FAS,火灾报警,烟感探测器,消防联动,喷淋,防火卷帘', source:'消防工程教材', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 4.5：智能照明控制
+  // ════════════════════════════════════════════════
+  { id:2032, title:'智能照明控制系统', module:'4.5', type:'知识理论', brand:'行业通用', scene:'照明设计/节能',
+    content:'智能照明实现场景化、自动化、节能化的照明管理。\n\n控制方式：\n有线控制：DALI（数字可寻址照明接口）、KNX总线\n无线控制：Zigbee、蓝牙Mesh、Wi-Fi\n传感器：光照传感器（根据自然光调光）、人体红外感应（人来灯亮人走灯灭）、微波感应\n\n核心功能：\n场景模式：会议/节能/夜间/迎宾\n自动调光：根据自然光照强度调节亮度\n分区控制：不同区域独立设置\n调光调色：亮度+色温可调 2700K~6500K\n\n节能效果：\n照明能耗降低25%~60%\n结合自然光自适应调节\n\n标准：DALI标准（IEC 62386）、KNX标准\n\n趋势：AI驱动策略优化、IoT集中管理、量子点LED高显色。',
+    params:'DALI：每条总线最多64个设备\nKNX：分布式总线系统\n调光范围：1%~100%\n色温：2700K暖白~6500K冷白\n传感器探测范围：5~12m', tags:'智能照明,DALI,KNX,调光调色,场景控制,传感器', source:'智能照明技术手册', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 4.6：物联网IoT应用
+  // ════════════════════════════════════════════════
+  { id:2033, title:'物联网IoT技术在电气工程中的应用', module:'4.6', type:'知识理论', brand:'行业通用', scene:'智能建筑/能源管理/设备运维',
+    content:'IoT在电气工程中实现设备互联、数据共享、智能决策。\n\n技术体系：\n感知层：传感器（温湿度/光照/振动/PM2.5/电流）、执行器（继电器/调节阀）\n网络层：5G/Wi-Fi6、NB-IoT、LoRa、Zigbee、蓝牙\n平台层：云计算、AI算法引擎、时序数据库\n应用层：用户界面、移动APP、数据分析\n\n电气IoT典型应用：\n智能配电：远程抄表（智能电表）、负荷监测、漏电报警\n设备运维：振动传感器监测设备健康、预测性维护\n能源管理：分项计量、能耗分析、需量管理\n环境监测：PM2.5/CO₂联动新风系统\n\n协议：MQTT（发布/订阅轻量协议）、CoAP、HTTP\n\n趋势：AIoT（AI+IoT）实现自适应控制，边缘计算提高实时性。',
+    params:'MQTT：QoS 0/1/2\nNB-IoT：低功耗广域<100mW\nLoRa：距离1~15km\nZigbee：短距离<100m\n边缘计算：本地处理降低时延', tags:'物联网,IoT,MQTT,NB-IoT,LoRa,边缘计算,智能电表,预测维护', source:'物联网技术教材', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 5.1：光伏发电
+  // ════════════════════════════════════════════════
+  { id:2034, title:'光伏发电系统原理与构成', module:'5.1', type:'知识理论', brand:'行业通用', scene:'光伏电站设计/运维',
+    content:'光伏发电利用光伏效应将太阳能直接转换为电能。\n\n原理：阳光照射光伏电池→光子撞击硅原子→电子空穴对→内电场驱动→直流电\n\n电池分类：\n单晶硅：效率约24%~27%，成本高\n多晶硅：约18%~22%，性价比高，应用最广\n薄膜：约10%~12%，柔性好\n钙钛矿：实验室超25%，潜力巨大\n\n系统构成：\n光伏组件（串联/并联为方阵）→直流汇流箱→逆变器（DC/AC）→并网柜→电网\nMPPT控制器：最大功率点跟踪，最大化发电效率\n\n系统类型：\n并网型（主流，可余电上网）\n离网型（需配储能，偏远地区）\n分布式（屋顶/工商业屋顶）\n集中式（戈壁沙漠地面电站）\nBIPV光伏建筑一体化',
+    params:'组件功率：400~700Wp\n系统电压：1000V/1500V\n逆变器效率：≥98%\nMPPT效率：≥99%\n温度系数：-0.3~-0.4%/℃', tags:'光伏发电,光伏效应,单晶硅,逆变器,MPPT,分布式光伏', source:'光伏发电技术教材', date:'2025/1/1' },
+  { id:2035, title:'光伏电站设计与并网要求', module:'5.1', type:'知识理论', brand:'行业通用', scene:'光伏方案设计/施工',
+    content:'光伏电站设计需综合考虑资源、电气、结构、安全等。\n\n设计流程：\n1. 资源评估：辐照度（kWh/m²/年）、峰值日照小时数\n2. 容量设计：组件串联数（Voc×N≤系统电压）、并联数（电流适配逆变器）\n3. 支架设计：倾角=纬度±5°，方位角正南\n4. 电气设计：直流电缆选型、交流并网方案\n\n并网要求（GB/T 19964）：\n电压范围：额定电压±10%\n频率范围：50Hz±0.5Hz\n功率因数：≥0.95（超前/滞后）\n孤岛保护：被动/主动检测，2s内断开\n谐波：THD<5%\n低电压穿越LVRT：电网故障时不脱网\n\n典型模式：\n自发自用余电上网\n全额上网\n\n防雷接地：四类防雷建筑标准，组件边框/支架/逆变器可靠接地。',
+    params:'最佳倾角：纬度±5°\n组件间距：冬至日不遮挡\n组串电压：Voc×温度系数×数量<Vmax\n容配比：1.1~1.3\n绝缘电阻：≥1MΩ', tags:'光伏设计,并网,LVRT,防孤岛,组串,容配比,辐照度', source:'光伏电站设计规范', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 5.4：氢能与燃料电池
+  // ════════════════════════════════════════════════
+  { id:2036, title:'氢能与燃料电池技术', module:'5.4', type:'知识理论', brand:'行业通用', scene:'制氢/储氢/氢发电',
+    content:'氢能作为清洁能源载体，是实现长时储能和深度脱碳的关键。\n\n制氢技术：\n电解水制氢（绿氢）：PEM电解槽/碱性电解槽，效率70%~80%\n天然气重整（灰氢/蓝氢）：成熟低成本，需配套CCUS\n副产氢：化工/焦炉煤气副产\n\n储氢方式：\n高压气态储氢（35MPa/70MPa瓶组）\n低温液态储氢（-253℃，密度高）\n固态储氢（金属氢化物）\n有机液体储氢LOHC\n\n燃料电池：\nPEMFC（质子交换膜）：低温启动快，适用于交通\nSOFC（固体氧化物）：高温效率高，适用固定发电\nMCFC（熔融碳酸盐）：大型发电\n\n应用场景：\n氢燃料电池汽车（FCEV）\n分布式发电/热电联供\n绿色氢氨醇一体化\n氢冶金（钢铁减碳）\n\n成本趋势：绿氢成本持续下降，预计2030年与灰氢平价。',
+    params:'电解水能耗：4.5~5.5kWh/Nm³H₂\n燃料电池效率：PEMFC 40%~60%, SOFC 60%~85%\n储氢密度：35MPa~70MPa\n国内产能：建成在建>100万吨/年', tags:'氢能,燃料电池,PEMFC,电解水,绿氢,SOFC,储氢', source:'氢能与燃料电池技术', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 5.5：微电网与虚拟电厂
+  // ════════════════════════════════════════════════
+  { id:2037, title:'微电网系统架构与控制', module:'5.5', type:'知识理论', brand:'行业通用', scene:'微电网/分布式能源',
+    content:'微电网是集分布式电源、储能、负荷和控制装置于一体的微型发配用电系统，可并网/离网运行。\n\n核心组成：\n分布式电源：光伏、风电、燃气轮机\n储能：锂电池/飞轮/超级电容\n负荷：重要负荷+可中断负荷\n管理系统：微电网控制器EMS\n\n运行模式：\n并网模式：与大电网交换功率\n离网模式（孤岛）：独立运行，需储能维持电压频率\n无缝切换：并网→离网<100ms\n\n控制策略：\n主从控制：一台储能作主电源(V/f)，其余为从(P/Q)\n对等控制：各DG下垂控制Droop，无需通信\n分层控制：一次（下垂）→二次（频率恢复）→三次（经济调度）\n\n虚拟电厂V截至2025年底全国470个项目，最大调节能力1685万千瓦。聚合分布式能源参与电力市场。',
+    params:'电压等级：380V~10kV\n孤岛检测：被动+主动法，<2s\n并网标准：GB/T 33593\n频率控制：±0.5Hz\n电压控制：±5%Un', tags:'微电网,孤岛运行,下垂控制,V/f控制,无缝切换,虚拟电厂', source:'微电网技术教材', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 5.6：碳中和与双碳政策
+  // ════════════════════════════════════════════════
+  { id:2038, title:'双碳目标与新型电力系统', module:'5.6', type:'知识理论', brand:'行业通用', scene:'碳管理/能源规划',
+    content:'双碳目标：2030年碳达峰、2060年碳中和。\n\n核心路径：\n1. 能源供给侧：可再生能源占比持续提升，风光装机快速增长\n2. 能源消费侧：电气化率提高，工业/交通/建筑深度脱碳\n3. 电力系统转型：构建新型电力系统——高比例新能源+高比例电力电子\n\n关键政策矩阵：\n市场机制：新能源全电量入市、绿电直连、碳市场扩容（2025年纳入钢铁/水泥/铝冶炼）\n基础设施：配电网智能化改造、交通能源融合\n产业技术：储能制造、氢能标准、AI+能源\n数字赋能：虚拟电厂、大数据碳管理\n\n碳交易机制：\n碳排放配额CEA（强制市场）\n国家核证自愿减排量CCER（自愿市场）\n绿证：交易均价约2.31元/个\n\n新型电力系统特征：\n源网荷储协同互动\n分布式+集中式并举\n电力市场化改革深化',
+    params:'碳达峰：2030年\n碳中和：2060年\n风光装机2026Q1：18.98亿千瓦\n绿证交易：2.16亿个(2025.4)\n储能装机：超6000万千瓦(2024)', tags:'碳中和,碳达峰,双碳,新型电力系统,碳交易,CCER', source:'双碳政策文件', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 6.1：电能质量问题分类
+  // ════════════════════════════════════════════════
+  { id:2039, title:'电能质量指标体系与国标', module:'6.1', type:'知识理论', brand:'行业通用', scene:'电能质量监测/治理',
+    content:'电能质量是衡量电力品质的综合指标，包括：\n\n核心指标：\n1. 电压偏差：实际电压与额定电压之差，GB/T 12325\n2. 频率偏差：50Hz±0.2Hz（大电网），GB/T 15945\n3. 三相不平衡：负序与正序分量之比≤2%，GB/T 15543\n4. 谐波畸变：THD电压≤5%（0.38kV），GB/T 14549\n5. 电压波动与闪变：Pst≤1.0，GB/T 12326\n6. 暂态过电压与瞬态：操作过电压、雷电过电压\n\n谐波源：\n非线性负载——变频器、整流器、UPS、电弧炉、中频炉、电焊机、光伏逆变器\n\n电能质量治理策略：\n先治理谐波，再补偿无功（否则电容与系统谐振）\n串联电抗率：7%抑制5次及以上，14%抑制3次\n\n监测方式：在线电能质量监测装置（PQM），长期数据分析。',
+    params:'电压偏差：±5%~±10%\n频率偏差：±0.2~±0.5Hz\nTHDu：≤5%(0.38kV), ≤4%(6~10kV), ≤3%(≥35kV)\n不平衡度：≤2%(正常), ≤4%(短时)', tags:'电能质量,电压偏差,谐波,三相不平衡,电压闪变,THD', source:'电能质量国家标准', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 6.2：无功补偿SVC/SVG
+  // ════════════════════════════════════════════════
+  { id:2040, title:'静止无功补偿SVC与SVG/STATCOM', module:'6.2', type:'知识理论', brand:'行业通用', scene:'无功补偿/电压调节',
+    content:'无功补偿技术发展：同步调相机→开关投切电容→SVC→SVG(STATCOM)\n\nSVC（静止无功补偿器）：\n类型：TCR（晶闸管控电抗器）+TSC（晶闸管投切电容器）\n特点：技术成熟、成本适中、适用高压大容量\n缺点：响应10~40ms、自身产生5/7次谐波、存在谐振风险\n\nSVG/STATCOM（静止无功发生器）：\n原理：VSC变流器+PWM控制IGBT，产生补偿电流\n特点：响应≤5ms、连续无级调节、容性+感性双向补偿\n优点：不受系统阻抗影响、不谐振、可兼补偿谐波\n缺点：成本高于SVC、大容量损耗较高\n\n选型对比：\n负荷平稳→低压智能电容器\n冲击负荷→SVC（电弧炉/轧钢机）\n快速变化→SVG（新能源/工业配电）\n\n容量计算：Qc=P×(tanφ₁-tanφ₂)\n目标功率因数：一般≥0.95',
+    params:'SVC响应：10~40ms\nSVG响应：≤5ms\n补偿容量：Qc=P(tanφ₁-tanφ₂)\n功率因数目标：≥0.95\n串联电抗：7%/14%', tags:'SVC,SVG,STATCOM,无功补偿,TCR,TSC,功率因数', source:'电能质量治理教材', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 6.3：谐波治理APF
+  // ════════════════════════════════════════════════
+  { id:2041, title:'有源电力滤波器APF与谐波治理', module:'6.3', type:'知识理论', brand:'行业通用', scene:'谐波治理/滤波',
+    content:'谐波治理方式对比：\n\n无源滤波器LC/FC：\n原理：LC串联谐振吸收特定次谐波\n特点：成本低、结构简单\n缺点：固定谐波次数、易与系统谐振\n\n有源电力滤波器APF：\n原理：CT采样负载电流→FFT提取谐波→PWM控制IGBT注入反向补偿电流→抵消谐波\n特点：动态响应快、滤波精度高、模块化设计\n补偿范围：2~51次（可选择性或全补偿）\n响应时间：≤5ms\n整机效率：≥97%\n\nAPF与SVG区别：\nAPF核心功能是滤除谐波，兼补无功\nSVG核心是无功补偿，可选配谐波补偿\n\n容量选型：谐波电流有效值×1.2~1.3倍裕量\n\n应用场合：\n数据中心（UPS谐波）\n变频设备密集场合\n高端制造生产线\n医疗影像设备',
+    params:'APF补偿次数：2~51次\n响应时间：≤5ms\n补偿效率：≥97%\n容量裕量：×1.2~1.3\n并联：多台主从/下垂控制', tags:'APF,有源滤波器,谐波治理,FFT,无源滤波器,谐波补偿', source:'电能质量治理教材', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 6.4：低电压治理技术路线
+  // ════════════════════════════════════════════════
+  { id:2042, title:'低电压综合治理技术路线', module:'6.4', type:'知识理论', brand:'行业通用', scene:'农网改造/末端电压提升',
+    content:'低电压问题主要发生在配电网末端、农村电网、偏远地区。\n\n成因分析：\n线路过长/线径过细→线路压降大\n系统无功不足→功率因数低→无功电流大\n负荷突增（大电机启动）\n变压器容量不足\n分布式光伏接入导致电压越限\n\n治理手段对比：\n无功补偿SVG/SVC→提高功率因数→减少线路压降（适用无功不足）\n线路调压器/稳压器SVR→串联在线路中自动调压（适用末端）\n有载调压变压器OLTC→调节分接头（适用变电站母线）\n动态电压恢复器DVR→暂降时注入补偿电压（适用敏感负载）\n分布式电源接入（适用末端补充）\n线路改造：增容/换线/缩短供电半径\n\n综合治理方案：\n"无功补偿+调压器+线路改造"组合\n分层分区治理：变电站→馈线→配变→用户',
+    params:'SVG响应：≤5ms提升电压\nSVR调压范围：±10%~±20%\nOLTC分接头：±8×1.25%\n低电压标准：<0.9Un\nDVR补偿：暂降<50%时持续注入', tags:'低电压治理,SVR,OLTC,线路调压器,末端电压,DVR', source:'配电网/农网改造技术', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 6.5：调压设备OLTC/SVR
+  // ════════════════════════════════════════════════
+  { id:2043, title:'有载调压变压器OLTC与线路调压器SVR', module:'6.5', type:'知识理论', brand:'行业通用', scene:'电压调节/变电站设备',
+    content:'OLTC（有载调压变压器）：\n在变压器带负载情况下切换分接头，调整电压比\n分接头范围通常为±8×1.25%或±4×2.5%\n切换方式：真空管/电阻式过渡\n控制策略：AVC自动电压控制（9区图/17区图）\n应用：变电站主变压器，母线电压调节\n\nSVR（线路调压器/串联调压器）：\n串联在配电线路中，自动调节输出电压\n采用自耦变压器+有载分接开关\n调压范围：通常±10%~±20%\n控制方式：按电压/按时间/按电流\n应用：10kV配电线路长距离传输，末端低电压\n\n对比：\nOLTC用于变电站母线调压，容量大\nSVR用于线路中间/末端，针对局部低电压\n两者可配合使用，实现分层调压\n\nAVC系统：调度端自动电压控制，实现全网无功优化。',
+    params:'OLTC分接头：±8×1.25%(10档)\nSVR调压范围：-20%~+20%\n切换次数：油中>50万次\n响应速度：1~2s/档\nAVC：自动电压控制', tags:'OLTC,SVR,有载调压,AVC,分接头,线路调压器', source:'变压器/调压技术手册', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 6.6：柔性直流配电
+  // ════════════════════════════════════════════════
+  { id:2044, title:'柔性直流配电技术（VSC-HVDC）', module:'6.6', type:'知识理论', brand:'行业通用', scene:'直流配电网/柔直工程',
+    content:'柔性直流配电基于电压源换流器VSC技术，是新一代直流输电/配电方案。\n\n核心技术：\nVSC（电压源换流器）：IGBT全控器件+PWM调制\nMMC（模块化多电平换流器）：由大量子模块级联，输出接近正弦波\n\n技术优势：\n有功无功独立解耦控制（四象限运行）\n潮流可快速反转（无需改变电压极性）\n可为无源网络供电（黑启动）\n谐波小、占地面积小\n适合新能源并网、多端直流组网\n\n典型应用：\n海上风电送出（远距离海缆直流送出）\n城市配电网增容（直流电缆传输容量大）\n异步电网互联\n张北柔直工程：±500kV/3000MW\n\n直流配电电压等级：\n中压直流：±10kV、±35kV\n低压直流：±375V、750V、1500V\n\n趋势：交直流混合配电网（AC+DC共存）。',
+    params:'MMC子模块：半桥/全桥\n电平数：几十~数百电平\n张北柔直：±500kV/3000MW\n直流电压等级：±10kV~±500kV\n控制：有功/无功解耦控制', tags:'柔性直流,VSC-HVDC,MMC,多电平换流器,海上风电,黑启动', source:'柔性直流输电技术', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 6.7：工程案例库
+  // ════════════════════════════════════════════════
+  { id:2045, title:'电能质量治理典型工程案例', module:'6.7', type:'工程案例', brand:'行业通用', scene:'电能质量治理/方案设计',
+    content:'案例1：某汽车制造厂焊装车间\n问题：变频焊机密集，5/7次谐波严重，功率因数0.75\n方案：500A APF×2台 + SVG 300kVar×1台\n效果：THDu从8.2%降至2.1%，功率因数提升至0.97\n\n案例2：某数据中心UPS谐波治理\n问题：6脉波UPS产生大量5/7/11次谐波，N线电流过大\n方案：750A APF×3台，采用零线谐波滤除模式\n效果：THDi从32%降至4.5%，N线电流从500A降至80A\n\n案例3：某农网低电压改造\n问题：10kV线路长28km，末端电压仅8.5kV\n方案：线路中间装SVR(3000kVA/±20%) + 末端装SVG 200kVar\n效果：末端电压提升至9.8kV，用户电压合格率从76%升至99%\n\n案例4：某钢铁厂轧机冲击负荷\n问题：轧机轧钢时电压暂降达15%，影响其他设备\n方案：SVC(TCR+FC) 50MVar，响应时间<20ms\n效果：暂降幅度控制在3%以内。',
+    params:'案例1：APF 500A+SVG 300kVar\n案例2：APF 750A×3台\n案例3：SVR 3000kVA+SVG 200kVar\n案例4：SVC 50MVar', tags:'电能质量案例,APF工程,SVG工程,SVC,低电压改造,谐波治理案例', source:'工程项目实践总结', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 7.1：高低压开关柜
+  // ════════════════════════════════════════════════
+  { id:2046, title:'高压开关柜分类与选型', module:'7.1', type:'知识理论', brand:'行业通用', scene:'配电设计/设备选型',
+    content:'高压开关柜用于3~35kV电能的接收和分配。\n\n分类：\n按结构：金属封闭铠装式（KYN）、间隔式（JYN）、箱式（XGN）\n按安装方式：固定式（G）、手车式/中置式（Y/Z）——KYN28A-12最常用\n按绝缘介质：空气绝缘、气体绝缘C-GIS（充气柜，体积小）\n\n五防联锁：\n防止误分合断路器\n防止带负荷分合隔离开关\n防止带电挂接地线\n防止带接地线合闸\n防止误入带电间隔\n\n主要参数：\n额定电压：3.6/7.2/12/40.5kV\n额定电流：630/1250/2000/3150A\n额定短路开断电流：16/20/25/31.5/40kA\n防护等级：IP3X~IP5X\n\n选型要点：\n主接线方案、柜体尺寸、环境条件（海拔/污秽/温湿度）、二次控制方案。',
+    params:'KYN28A-12：中置式，12kV\n真空断路器：VS1/VD4\nC-GIS：SF₆/N₂绝缘\n五防：机械+电气联锁\n标准：GB 3906-2006', tags:'高压开关柜,KYN28A,五防联锁,真空断路器,C-GIS,中置柜', source:'高压开关柜技术手册', date:'2025/1/1' },
+  { id:2047, title:'低压开关柜分类与MCC', module:'7.1', type:'知识理论', brand:'行业通用', scene:'低压配电/MCC',
+    content:'低压开关柜适用于380V/220V配电系统。\n\n按供电层级：\n一级配电（动力中心PC）：紧靠变压器，容量大，框架断路器\n二级配电（MCC/动力柜）：用电集中场所，抽屉/固定式\n末级配电（照明箱/动力箱）：分散小容量\n\n按结构分类：\n固定面板式GGD：结构简单，成本低\n抽出式抽屉柜GCK/GCS/MNS：互换性高、检修方便\n配电箱PZ30/XL：终端配电\n\n常用型号：\nGGD：固定式，经济型\nGCK/GCS/MNS：抽屉式，主流\nGCS：主母线≥1000A，抽屉单元\nMNS：ABB技术，模块化\n\n抽屉柜特点：\n单元可互换，停电更换快\n功能单元：馈电/照明/电动机/电容补偿\n联锁：抽屉位置（连接/试验/分离）',
+    params:'GGD：固定式，经济型\nGCS：抽屉式，≤4000A\nMNS：模块化，ABB引进\nGCK：抽屉式，≤3150A\nIP等级：IP30~IP54', tags:'低压开关柜,GGD,GCS,MNS,抽屉柜,配电柜,框架断路器', source:'低压成套设备技术手册', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 7.2：配电变压器
+  // ════════════════════════════════════════════════
+  { id:2048, title:'配电变压器类型与选用', module:'7.2', type:'知识理论', brand:'行业通用', scene:'配电设计/变压器选型',
+    content:'配电变压器将10kV降压为380V/220V，是供配电核心设备。\n\n分类：\n按绝缘介质：\n油浸式S13/S20/S22：散热好、价格低、需防火（室外）\n干式SCB10/SCB13/SCB15：阻燃、环保、免维护（室内/地下室）\n气体绝缘：SF₆变压器（特殊场合）\n\n按容量：\n小型：≤500kVA\n中型：630~2500kVA\n大型：≥3150kVA\n\n技术参数：\n额定容量Sc(kVA)\n变比：10±5%/0.4kV\n连接组别：Dyn11（主流，抑制三次谐波）\n阻抗电压：4%~6%（≤2500kVA），6%~8%（≥3150kVA）\n空载损耗P₀、负载损耗Pk（GB 20052能效等级1/2/3级）\n\n能效等级：\n1级（SH15非晶合金）：空载损耗最低\n2级（S20/S22）：较节能\n3级（S13）：节能评价值\n\n选型：环境(室内干式/室外油浸)、容量(按计算负荷+裕量)、能效等级、是否含调压。',
+    params:'油浸式S13/S20/S22：10kV/0.4kV\n干式SCB13/SCB15：阻燃\n连接组别：Dyn11\n阻抗电压：4%~8%\n能效1级：非晶合金铁芯\n温度：干式≤155℃(F级)', tags:'配电变压器,油浸式,干式,SCB,非晶合金,Dyn11,能效等级', source:'变压器选型手册', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 7.4：UPS与应急电源
+  // ════════════════════════════════════════════════
+  { id:2049, title:'UPS不间断电源与应急电源系统', module:'7.4', type:'知识理论', brand:'行业通用', scene:'关键负载供电/数据中心',
+    content:'UPS在电网异常时为关键负载提供连续稳定电力。\n\n工作原理：\n在线式（双变换）：AC→DC→AC，停电切换时间0ms\n后备式：正常旁路，停电切换至逆变\n在线互动式：双向逆变器\n\n核心组成：\n整流器（AC→DC）\n蓄电池组（储能，铅酸/锂电）\n逆变器（DC→AC）\n静态开关（旁路切换）\n\n关键参数：\n容量：kVA/kW\n后备时间：15min~8h\n输入电压范围、输出电压精度\n切换时间（在线式0ms、后备式<10ms）\n效率：≥95%（在线式高效模式）\n\n应急电源系统：\n柴油发电机组：长时备用（8~72h），启动时间<15s\nEPS应急电源：消防负载专用\nATS自动转换开关：市电/发电机切换\n\n应用：数据中心、医院手术室、PLC/DCS、通信机房、消防设备。',
+    params:'在线式UPS：效率≥95%\n铅酸电池：3~5年寿命\n锂电池：8~15年寿命\n柴油发电机：启动<15s\n蓄电池室：通风确保H₂排放', tags:'UPS,在线式,双变换,锂电池,柴油发电机,ATS,EPS', source:'UPS技术手册', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 7.5：电气成套设计规范
+  // ════════════════════════════════════════════════
+  { id:2050, title:'电气成套设备设计规范与标准', module:'7.5', type:'规范标准', brand:'行业通用', scene:'成套设备设计/制造',
+    content:'电气成套设备将一次电器元件按接线方案组装在金属外壳内。\n\n一次方案设计：\n主母线规格（额定电流+热稳定+动稳定校验）\n进出线方式（上进上出/上进下出/电缆进线）\n断路器/接触器/CT选型\n铜排截面选择（按载流量+温升）\n\n主要标准：\nGB 7251.1-2013 低压成套开关设备（IEC 61439-1）\nGB 3906-2006 3~35kV交流金属封闭开关设备\nGB/T 17467 高压/低压预装式变电站\nDL/T 404 高压开关柜\nGB 50054 低压配电设计规范\n\n关键设计要素：\n绝缘配合：爬电距离、电气间隙\n温升控制：铜排载流量、散热设计\n防护等级：IP30~IP54\n联锁保护：五防（高压柜）、门与断路器联锁\n\n母线设计要求：\n额定电流下的温升<65K\n动稳定：峰值耐受电流校验\n热稳定：短时耐受电流1s校验\n\n箱变设计：外壳防护、通风散热、变压器室/高压室/低压室分隔。',
+    params:'GB 7251-2013 低压成套\nGB 3906-2006 高压开关柜\n铜排载流量：每mm²约2~3A\n温升限值：65K（母线）\n短时耐受：1s热稳定', tags:'成套设备,GB 7251,一次方案,铜排设计,温升,防护等级', source:'电气成套设计规范', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 8.1：国家标准GB系列
+  // ════════════════════════════════════════════════
+  { id:2051, title:'电气工程国家标准GB体系', module:'8.1', type:'规范标准', brand:'国家标准', scene:'电气设计/施工/验收',
+    content:'电气工程国家标准体系（GB/GB/T）是强制性/推荐性技术法规。\n\n基础标准：\nGB/T 2900 电工术语系列\nGB 156 标准电压（3kV~1000kV电压等级）\nGB/T 762 标准电流等级\n\n设计规范：\nGB 50052 供配电系统设计规范\nGB 50053 10kV及以下变电所设计规范\nGB 50054 低压配电设计规范\nGB 50055 通用用电设备配电设计规范\nGB 50057 建筑物防雷设计规范\nGB 50060 高压配电装置设计规范\nGB 50217 电力工程电缆设计标准\n\n产品标准：\nGB 7251 低压成套开关设备\nGB 3906 3~35kV交流金属封闭开关设备\nGB 1094 电力变压器\nGB 14048 低压开关设备和控制设备\n\n施工验收：\nGB 50150 电气装置安装工程电气设备交接试验标准\nGB 50168 电缆线路施工及验收标准\nGB 50169 接地装置施工及验收规范\nGB 50254~50259 电气装置安装工程施工及验收规范',
+    params:'GB=强制性国标\nGB/T=推荐性国标\nGB 5005x系列：设计规范\nGB 501xx系列：施工验收规范\nGB 502xx系列：施工及验收规范', tags:'国家标准,GB,GB/T,设计规范,施工验收,电气标准,强制性标准', source:'国家标准全文公开系统', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 8.2：行业标准DL/T
+  // ════════════════════════════════════════════════
+  { id:2052, title:'电力行业标准DL/T体系', module:'8.2', type:'规范标准', brand:'行业标准', scene:'电力工程/设备/运维',
+    content:'DL/T为电力行业推荐性标准，由国家能源局发布，覆盖发电、输变电、配电、用电全领域。\n\n主要类别：\n发电类：\nDL/T 543 电厂用水处理设备\nDL/T 678 电力钢结构焊接\n\n输变电类：\nDL/T 404 高压开关柜\nDL/T 486 交流高压断路器\nDL/T 5222 导体和电器选择设计规定\nDL/T 5218 220kV~750kV变电站设计规程\nDL/T 5352 高压配电装置设计规范\n\n继电保护类：\nDL/T 553 电力系统继电保护及安全自动装置\nDL/T 559 220kV~750kV电网继电保护装置运行整定规程\nDL/T 584 3~110kV电网继电保护装置运行整定规程\n\n配电类：\nDL/T 5729 配电网规划设计技术导则\nDL/T 599 城市中低压配电网改造技术导则\n\n运行维护类：\nDL/T 572 变压器运行规程\nDL/T 573 电力变压器检修导则\nDL/T 574 变压器分接开关运行维修导则',
+    params:'DL=电力行业\nT=推荐性标准\n发布：国家能源局\n覆盖：发电/输变电/配电/用电/继保\n与GB关系：DL/T > GB时以GB为准', tags:'行业标准,DL/T,电力行业,国家能源局,变压器规程,配电网标准', source:'电力行业标准', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 8.3：国网企标Q/GDW
+  // ════════════════════════════════════════════════
+  { id:2053, title:'国网企业标准Q/GDW体系', module:'8.3', type:'规范标准', brand:'国家电网', scene:'国网项目/设备招标',
+    content:'Q/GDW为国家电网公司企业标准，是国网系统设备招标、设计、施工的核心依据。\n\n体系特点：\n高于国家和行业标准要求\n覆盖电网全环节（发/输/变/配/调）\n强调设备可靠性、统一接口、互换性\n涉及：规划设计、设备采购、施工安装、运行检修\n\n主要标准：\nQ/GDW 1168 输变电设备状态检修试验规程\nQ/GDW 11254 智能变电站继电保护设备技术规范\nQ/GDW 11251 智能变电站自动化设备技术规范\nQ/GDW 11545 配电网运维规程\nQ/GDW 10622 电力光纤通信工程验收规范\nQ/GDW 11262 配电自动化终端技术规范\n\n标准化建设（三通一标）：\n通用设计：变电站/线路典型设计\n通用设备：统一技术参数\n通用造价：典型造价指标\n\n物资采购标准：招标技术规范书以Q/GDW为准，供应商需满足标准要求。',
+    params:'Q/GDW：国网企标\n覆盖：规划设计/设备/施工/运维\n三通一标：通用设计/设备/造价\n设备招标：技术规范书以企标为准\n差异化：各省公司可补充细则', tags:'Q/GDW,国网企标,三通一标,智能变电站,配电自动化,通用设计', source:'国家电网公司', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 8.4：国际标准IEC/IEEE
+  // ════════════════════════════════════════════════
+  { id:2054, title:'IEC与IEEE国际电气标准', module:'8.4', type:'规范标准', brand:'IEC/IEEE', scene:'国际化/设备出口',
+    content:'IEC（国际电工委员会）和IEEE（电气电子工程师学会）是最重要的国际电气标准组织。\n\nIEC标准系列：\nIEC 60000系列：电工基础标准\nIEC 60076：电力变压器\nIEC 60255：继电保护装置\nIEC 60439/IEC 61439：低压成套开关设备\nIEC 62271：高压开关设备和控制设备\nIEC 61850：变电站通信网络和系统（数字化变电站核心标准）\nIEC 61000：电磁兼容EMC系列\nIEC 61508：功能安全\nIEC 62443：工业通信网络安全\n\nIEEE标准：\nIEEE 1547：分布式电源并网\nIEEE 519：谐波控制\nIEEE C37系列：断路器/开关设备\n\nIEC标准采用原则：\n采用程度：等同IDT、修改MOD、非等效NEQ\n中国GB/T很多等同采用IEC标准\n\n出口认证：IEC认证是电气设备出口的准入门槛。',
+    params:'IEC：国际电工委员会\nIEEE：电气电子工程师学会\nIEC 61850：变电站通信\nIEC 61439：低压成套\nIEEE 1547：分布式并网\nIEC 62443：工控安全', tags:'IEC标准,IEEE标准,国际标准,电磁兼容,EMC,IEC 61850', source:'国际标准组织', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 8.5：施工与验收规范
+  // ════════════════════════════════════════════════
+  { id:2055, title:'电气装置施工与验收规范', module:'8.5', type:'规范标准', brand:'行业通用', scene:'电气施工/现场管理',
+    content:'电气施工验收规范是确保工程质量的核心依据。\n\n主要规范（GB 501xx系列）：\nGB 50150 电气设备交接试验标准\n——绝缘电阻、耐压试验（直流/交流）、介质损耗、变压器/电缆/断路器试验\n\nGB 50168 电缆线路施工及验收标准\n——电缆敷设（直埋/排管/沟道/桥架）、弯曲半径、中间接头/终端头制作、防火封堵\n\nGB 50169 接地装置施工及验收规范\n——接地极/接地线焊接、接地电阻≤4Ω/10Ω、等电位连接\n\nGB 50254~259 低压/高压/母线/旋转电机等专项：\nGB 50254 低压电器施工及验收\nGB 50257 爆炸和火灾危险环境电气装置\n\n关键检查项：\n绝缘测试：≥1MΩ（低压），高压按标准\n接地电阻：≤4Ω（变电所）、≤10Ω（防雷）\n耐压试验：直流耐压/交流耐压/感应耐压\n相位检查：核相正确\n保护接地：PE线规格、接地连续性',
+    params:'绝缘电阻：低压≥1MΩ\n接地电阻：≤4Ω(变电所), ≤10Ω(防雷)\n电缆弯曲半径：≥15D(单芯), ≥12D(多芯)\n耐压试验：直流/交流/感应\n交接试验：GB 50150', tags:'施工验收,GB 50150,绝缘测试,耐压试验,接地电阻,电缆敷设', source:'电气施工验收规范', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 8.6：电气制图标准
+  // ════════════════════════════════════════════════
+  { id:2056, title:'电气制图标准与CAD规范', module:'8.6', type:'规范标准', brand:'行业通用', scene:'电气设计/制图',
+    content:'电气制图标准规范电气图纸的统一表达，确保设计交流无障碍。\n\n主要标准：\nGB/T 18135 电气工程CAD制图规则\nGB/T 4728 电气简图用图形符号（IEC 60617）\nGB/T 6988 电气技术用文件的编制（IEC 61082）\nGB/T 5094 工业系统/装置/设备与工业产品结构原则与参照代号（IEC 81346）\nGB/T 16679 信号与连接线（IEC 61175）\n\n图纸类型：\n系统图/框图：表示系统总体构成\n电路图：详细电气连接\n接线图/接线表：导线编号、端子排\n逻辑图：控制逻辑\n厂区总平面图：电缆沟/架空线路/设备位置\n位置图/安装图：设备布置和安装\n\n符号规则：\n图形符号按GB/T 4728绘制\n文字符号按GB/T 7159（或ISO/IEC）\n参照代号：=功能面+位置面+产品面\n\n线号与端子：\n线号编制原则（按回路编号/按功能编号）\n端子排编号（X1:1、X1:2）\n电缆编号（W1、W2）\n\n软件：AutoCAD Electrical、EPLAN、SuperWORKS。',
+    params:'GB/T 4728：图形符号\nGB/T 6988：文件编制\nGB/T 5094：参照代号\nEPLAN：专业电气CAD\nAutoCAD Electrical：AutoCAD电气版', tags:'电气制图,GB/T 4728,图形符号,AutoCAD Electrical,EPLAN,接线图', source:'电气制图标准', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 9.2：高压开关设备市场
+  // ════════════════════════════════════════════════
+  { id:2057, title:'高压开关设备市场概览与技术趋势', module:'9.2', type:'知识理论', brand:'行业通用', scene:'高压开关/GIS/断路器',
+    content:'高压开关设备是电力系统的核心控制保护设备。\n\n产品类型：\nGIS（气体绝缘封闭组合电器）：断路器+隔离开关+CT/PT+母线全部封装在SF₆气体中，占地小、可靠性高\nAIS（空气绝缘开关设备）：传统敞开式，成本低、检修方便\nHGIS（混合型）：GIS+敞开式母线结合\n断路器：SF₆断路器、真空断路器（35kV及以下主流）\n隔离开关：GW系列\n\n电压等级覆盖：72.5kV~1100kV\n\n市场格局：\n平高电气：特高压GIS龙头\n中国西电：全系列高压开关\n新东北电气：与日立合资\n厦门ABB/西门子/三菱：国际品牌\n\n技术趋势：\n环保气体替代SF₆（洁净空气/CF₄替代）\n智能化（内置传感器+在线监测）\n小型化（紧凑型GIS）\n海上风电用开关设备防腐要求高',
+    params:'GIS：三相共筒/分相\nSF₆替代：环保气体\n在线监测：SF₆密度/局放/分合闸速度\n特高压GIS：1100kV\n真空断路器：12kV/40.5kV', tags:'高压开关,GIS,AIS,断路器,隔离开关,SF₆替代,在线监测', source:'高压开关行业报告', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 9.3：储能与新能源设备
+  // ════════════════════════════════════════════════
+  { id:2058, title:'储能变流器PCS与储能系统集成', module:'9.3', type:'知识理论', brand:'行业通用', scene:'储能系统/PCS/EMS/BMS',
+    content:'储能系统核心设备包括BMS、PCS、EMS三大件。\n\nPCS（储能变流器）：\n实现电能双向流动，AC↔DC变换\n关键参数：额定功率、转换效率（≥97%）、响应时间（<100ms）\n拓扑：两电平/三电平NPC/级联H桥（中高压）\n控制：PQ控制、V/f控制（孤岛）、VSG虚拟同步机\n模块化设计，支持多机并联\n\nBMS（电池管理系统）：\n监测：电压/电流/温度/SOC/SOH\n均衡：被动均衡/主动均衡\n保护：过压/欠压/过流/过温/绝缘\n\nEMS（能量管理系统）：\n功率预测+充放电策略+调度响应\n削峰填谷/调频调压/需量管理\n\n系统集成：\n电池簇+PCS+升压变+EMS\n集装箱式/预制舱式\n液冷/风冷热管理\n安全：热失控预警+气体灭火+防爆排风\n\n平高储能产品线：50kW模块化PCS，宁东共享储能电站。',
+    params:'PCS效率：≥97%\n响应时间：<100ms\nBMS：SOC/SOH监测\nEMS：削峰填谷策略\n液冷：电池温差<3℃\n循环寿命：≥6000次', tags:'储能变流器,PCS,BMS,EMS,液冷,PACK,电池簇,虚拟同步机', source:'储能系统技术手册', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 9.4：自动化控制设备
+  // ════════════════════════════════════════════════
+  { id:2059, title:'自动化控制设备产品线', module:'9.4', type:'知识理论', brand:'行业通用', scene:'自动化系统/设备选型',
+    content:'工业自动化控制设备涵盖从现场层到管理层的完整产品线。\n\n控制器类：\nPLC：可编程控制器（西门子S7系列、三菱FX系列、欧姆龙C系列）\nDCS控制器：过程控制站（霍尼韦尔、ABB、横河、浙大中控）\nRTU：远程终端单元（电网/水务/油气SCADA用）\n嵌入式控制器：工业PC、PAC\n\n驱动类：\n变频器VFD：低压（380V）/中压（660V/3kV）/高压（6kV/10kV）\n伺服驱动器：脉冲型/总线型（EtherCAT/Profinet）\n软启动器：降低电机启动电流\n\nHMI/SCADA：\n触摸屏：西门子/威纶通/昆仑通态\n工控机：研华/西门子\nSCADA软件：WinCC/iFix/组态王\n\n仪表传感器：\n温度、压力、流量、液位、分析仪表\n电测量：多功能电力仪表、智能电表\n\n执行器：\n电动执行机构、气动调节阀、液压比例阀。',
+    params:'PLC扫描：10~100ms\n变频器：0.75~500kW\n伺服：50W~15kW\nHMI尺寸：4.3"~21.5"\n通信：RS-485/Ethernet/Profinet', tags:'自动化控制,PLC,DCS,变频器,HMI,SCADA,伺服驱动,RTU', source:'自动化设备产品手册', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 9.5：电能质量治理设备
+  // ════════════════════════════════════════════════
+  { id:2060, title:'电能质量治理设备产品线与选型', module:'9.5', type:'知识理论', brand:'行业通用', scene:'电能质量/设备选型',
+    content:'电能质量治理设备主要包括：\n\n无功补偿类：\n低压智能电容器（接触器投切/复合开关/晶闸管投切）\nSVC（TCR+TSC，6~35kV，容量可达数百MVar）\nSVG（0.4~35kV，模块化50~500kVar，可多机并联）\n\n谐波治理类：\n无源滤波器LC/FC：固定次谐波吸收\n有源滤波器APF（30~750A，2~51次全补偿）\n混合型APF+无源\n\n电压调节类：\nDVR动态电压恢复器（≥100kVA，补偿电压暂降）\nSVR线路调压器（200~5000kVA）\nAVC自动电压控制\n\n选型原则：\n先测量后治理——安装前至少一周连续监测\n谐波严重的场合先APF治理再SVG补偿无功\n冲击性负荷（电弧炉/轧钢机）→SVC或SVG\n电容补偿柜必须串联电抗器（7%或14%）\n\n典型配置：\n数据中心：APF（治理UPS谐波）\n新能源电站：SVG（快速无功支撑）\n工业车间：APF+SVG组合',
+    params:'SVG模块：50/100/200kVar\nAPF容量：30~750A\nDVR：电压暂降补偿<50%\nSVR：±10%~±20%调压\n串联电抗：7%(5次)/14%(3次)', tags:'电能质量,SVG,APF,DVR,SVR,智能电容器,谐波治理,无功补偿', source:'电能质量产品手册', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 9.6：竞品对比与选型
+  // ════════════════════════════════════════════════
+  { id:2061, title:'高压开关设备竞品对比分析', module:'9.6', type:'知识理论', brand:'行业通用', scene:'设备选型/招投标',
+    content:'高压开关设备主要厂商对比分析：\n\n平高电气（我司）：\n优势：特高压GIS技术领先，全系列72.5~1100kV，国网核心供应商\n代表产品：ZF系列GIS，LW系列断路器\n战略：深化特高压+拓展储能/海上风电\n\n中国西电：\n优势：配电设备龙头，变压器+开关全产品线\n与平高同为国网特高压一次设备主要供应商\n\n新东北电气：\n优势：与日立合资技术，GIS产品线齐全\n\n思源电气：\n优势：民营企业，成本控制好，互感器、高压开关\n竞品对标：110kV及以下AIS产品\n\nABB/西门子：\n优势：国际品牌技术领先\n劣势：价格高，服务响应慢\n\n选型要素：\n技术参数满足→可靠性/运行业绩→价格→交货期→售后服务\n\n平价电气GIS产品差异优势：\nZF27-1100特高压GIS唯一国产化\nZF16B-126智能化GIS\n海上风电用GIS耐腐蚀方案',
+    params:'平高GIS：ZF系列72.5~1100kV\n中国西电：变压器+开关全产品线\n新东北：与日立合资\n思源电气：民营，互感器领先\nABB/西门子：国际品牌', tags:'竞品对比,高压开关,GIS,平高电气,中国西电,思源电气,ABB', source:'产品与市场调研', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 10.1：设计方案模板
+  // ════════════════════════════════════════════════
+  { id:2062, title:'电气工程设计方案模板与流程', module:'10.1', type:'项目方案', brand:'行业通用', scene:'电气设计/方案编制',
+    content:'电气工程设计方案编制流程与核心内容。\n\n设计阶段：\n可行性研究→初步设计→施工图设计→竣工图\n\n方案模板结构：\n1. 工程概况（项目名称/地点/规模/环境条件）\n2. 设计依据（GB/DL/Q/GDW标准清单）\n3. 设计范围与界面划分\n4. 负荷计算（需要系数法/利用系数法/单位指标法）\n5. 供配电方案（电压等级/主接线/变配电所分布）\n6. 主要设备选型（变压器/开关柜/电缆/发电机）\n7. 继电保护与自动化方案\n8. 无功补偿与电能质量治理\n9. 防雷接地\n10. 照明系统\n11. 弱电与智能化系统\n12. 主要材料清册\n13. 概算/预算\n\n出图清单：\n电气系统图/主接线图/平面图/控制原理图/接线图/电缆清册。',
+    params:'负荷计算：需要系数法/单位指标法\n供电方案：双电源/单电源/自发自用\n出图阶段：初设30%、施设70%、施工图100%\n概算：综合单价法/指标法', tags:'设计方案,电气设计,负荷计算,主接线,施工图,概算', source:'电气设计手册', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 10.2：投标文件参考
+  // ════════════════════════════════════════════════
+  { id:2063, title:'电气工程投标文件编制要点', module:'10.2', type:'项目方案', brand:'行业通用', scene:'招投标/商务标书',
+    content:'电气工程投标文件由商务标和技术标组成。\n\n商务标内容：\n投标函及附录\n法定代表人身份证明/授权委托书\n资质文件（营业执照/资质证书/安全生产许可证）\n业绩证明（近3~5年类似项目合同、竣工验收单）\n财务状况（审计报告/银行资信证明）\n报价表（分项报价/总价）\n\n技术标内容：\n施工组织设计\n项目管理组织机构\n技术方案（关键工序/特殊工艺/质量控制）\n进度计划（横道图/网络图）\n资源配置（人力/机具/材料计划）\n质量保证措施（ISO三体系）\n安全文明施工方案\n应急预案\n\n评分要素（国网招标）：\n技术评分：方案合理性~30%、业绩~15%、人员资质~10%\n商务评分：报价~40%、资质信誉~5%\n\n注意事项：\n响应招标文件所有实质性要求\n报价合理性（低于成本价废标）\n业绩材料真实充分。',
+    params:'技术标：方案30%+业绩15%+人员10%\n商务标：报价40%+资质5%\n资质：电力工程施工总承包/承装(修/试)许可证\n标准：招标文件+GB规范', tags:'投标文件,技术标,商务标,施工组织设计,资质,报价', source:'招投标实务', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 10.3：国网项目流程
+  // ════════════════════════════════════════════════
+  { id:2064, title:'国网项目全流程管理', module:'10.3', type:'项目方案', brand:'国家电网', scene:'国网项目/采购/施工',
+    content:'国网项目严格遵循标准化流程管理。\n\n项目阶段：\n1. 规划立项：电网规划→项目建议书→可行性研究→批复\n2. 设计阶段：初设评审→施工图设计→物资采购技术规范书\n3. 物资采购：招标（总部/省公司）→评标→定标→合同签订\n4. 施工阶段：开工审批→土建施工→电气安装→调试试验\n5. 验收投产：竣工验收→投运方案审批→试运行→正式投运\n\n采购模式：\n协议库存（框架招标）：运维物资、标准化设备\n批次招标：大型/非标设备\n电商化采购：办公用品/低值易耗\n\n项目管理三要素：\n安全、质量、进度\n\n里程碑节点：\n初步设计评审→物资招标→开工→土建交付→电气安装→调试→竣工投产\n\n标准化管理要求：\n施工标准化、安全文明施工、质量通病防治、档案资料同步。',
+    params:'招标方式：公开/邀请/竞争性谈判\n协议库存：2年框架\n批次招标：按季度/年度\n里程碑：设计/招标/开工/投产\n验收：三级自检+监理+质监', tags:'国网项目,项目流程,物资招标,里程碑,标准化管理,竣工验收', source:'国家电网项目管理制度', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 10.4：项目案例归档
+  // ════════════════════════════════════════════════
+  { id:2065, title:'项目案例归档与管理规范', module:'10.4', type:'项目方案', brand:'行业通用', scene:'项目资料/档案管理',
+    content:'电气工程项目资料归档是项目交付的重要组成部分。\n\n归档范围：\n前期文件：立项批复、可研报告、环评/用地/规划许可\n设计文件：初设→施设→施工图→竣工图\n招投标文件：招标文件、投标文件、中标通知书、合同\n施工文件：开工报告、施工记录、隐蔽工程验收记录、设备安装记录\n调试文件：调试方案、调试报告、试验记录\n验收文件：竣工验收报告、质量评估报告、移交证书\n\n归档要求：\n完整性：文件齐全、签字盖章完备\n准确性：竣工图与现场一致\n系统性：按WBS编码分类\n规范性：纸张/扫描件/电子文件格式\n\n国网档案管理：\n信息化档案系统\n数字化移交（BIM模型/电子文件）\n\n参考标准：\nGB/T 11822 科学技术档案案卷构成一般要求\nDA/T 28 建设项目档案管理规范\n\n案例归档目录示例：\n合同文件-施工记录-隐蔽工程-调试报告-设备资料-竣工图-结算资料。',
+    params:'归档阶段：前期→设计→招投标→施工→调试→验收\n竣工图：与现场一致（红章修改）\n档案分类：WBS编码/专业/单位工程\n格式：纸质+电子双套制', tags:'项目归档,竣工资料,竣工验收,竣工图,档案管理,隐蔽工程', source:'建设项目档案管理规范', date:'2025/1/1' },
+
+  // ════════════════════════════════════════════════
+  // 模块 10.5：技术报价参考
+  // ════════════════════════════════════════════════
+  { id:2066, title:'电气工程技术报价编制参考', module:'10.5', type:'项目方案', brand:'行业通用', scene:'报价/预算/成本核算',
+    content:'电气工程报价是投标核心环节，需合理确定设备费+安装费+调试费。\n\n报价组成：\n直接费：设备材料费（主材/辅材）+人工费+机械使用费\n间接费：管理费+规费\n利润+税金\n\n设备估价参考：\n油浸变压器S13-800kVA：约8~12万元\n干变SCB13-800kVA：约12~18万元\n高压开关柜KYN28A-12：约3~8万元/面\n低压开关柜GCS：约2~5万元/面\nSVG 200kVar：约8~15万元\nAPF 300A：约6~12万元\n电缆YJV22-3×240：约500~800元/m\n\n安装费估算：\n变电所安装费≈设备费的15%~25%\n电缆敷设：约50~150元/m（土建+安装）\n调试费：单体调试+系统联调≈设备费的5%~10%\n\n费率：建筑安装企业管理费10%~15%，利润率5%~8%\n\n编制依据：\n电力建设工程概算定额/预算定额\n各省市工程造价信息网\n设备厂商报价单',
+    params:'设备费：主材+辅材\n安装费：设备费×15%~25%\n调试费：设备费×5%~10%\n管理费：10%~15%\n利润：5%~8%', tags:'技术报价,电气工程预算,设备估价,安装费,概算定额,造价', source:'电力工程造价手册', date:'2025/1/1' },
+];
+
+// Storage
+const STORAGE_KEY = 'kb_entries_v2';
+let stored = localStorage.getItem(STORAGE_KEY);
+let entries;
+if (!stored) {
+  entries = DEFAULT_ENTRIES;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+} else {
+  entries = JSON.parse(stored);
+}
+let currentModule = 'overview';
+let currentFilter = 'all';
+let currentSort = 'newest';
+let selectedEntry = null;
+let searchQuery = '';
+
+// ── RENDER NAV ──
+function renderNav() {
+  const list = document.getElementById('navList');
+  list.innerHTML = '';
+  let lastChapter = null;
+  MODULES.forEach(m => {
+    if (m.chapter && m.chapter !== lastChapter) {
+      const ch = document.createElement('div');
+      ch.className = 'nav-chapter';
+      ch.textContent = m.chapter;
+      list.appendChild(ch);
+      lastChapter = m.chapter;
+    }
+    const item = document.createElement('div');
+    item.className = 'nav-item' + (m.id === currentModule ? ' active' : '');
+    const count = m.id === 'overview' ? entries.length : entries.filter(e => e.module === m.id || e.module.startsWith(m.id + '.')).length;
+    item.innerHTML = `
+      <span class="icon">${m.icon}</span>
+      <span style="${m.parent ? 'padding-left:8px;font-size:12px' : 'font-weight:600'}">${m.label}</span>
+      ${count > 0 ? `<span class="nav-badge">${count}</span>` : ''}
+    `;
+    item.onclick = () => navigate(m.id);
+    list.appendChild(item);
+  });
+}
+
+// ── NAVIGATE ──
+function navigate(moduleId) {
+  currentModule = moduleId;
+  selectedEntry = null;
+  closeDetail();
+  renderNav();
+  renderContent();
+  updateStats();
+}
+
+// ── RENDER CONTENT ──
+function renderContent() {
+  const header = document.getElementById('contentHeader');
+  const titleEl = document.getElementById('contentTitle');
+  const breadcrumb = document.getElementById('breadcrumb');
+  const toolbar = document.getElementById('toolbar');
+  const mainContent = document.getElementById('mainContent');
+
+  if (currentModule === 'overview') {
+    breadcrumb.textContent = '首页';
+    titleEl.innerHTML = '📚 知识库总览';
+    toolbar.style.display = 'none';
+    mainContent.className = 'overview-grid';
+    renderOverview(mainContent);
+    return;
+  }
+
+  const mod = MODULES.find(m => m.id === currentModule);
+  if (!mod) return;
+  const parent = mod.parent ? MODULES.find(m => m.id === mod.parent) : null;
+  breadcrumb.innerHTML = parent
+    ? `<span style="cursor:pointer;color:var(--accent2)" onclick="navigate('${parent.id}')">${parent.icon} ${parent.label}</span> › ${mod.label}`
+    : `首页 › ${mod.label}`;
+  titleEl.innerHTML = `${mod.icon} ${mod.label} <span class="tag tag-blue" style="--tc:${mod.color}">${mod.id}</span>`;
+  toolbar.style.display = 'flex';
+  mainContent.className = 'card-grid';
+
+  let filtered = entries.filter(e => {
+    const inModule = e.module === currentModule || e.module.startsWith(currentModule + '.');
+    const inSearch = !searchQuery || e.title.includes(searchQuery) || e.content.includes(searchQuery) || (e.tags||'').includes(searchQuery);
+    const inFilter = currentFilter === 'all' || e.type === currentFilter;
+    return inModule && inSearch && inFilter;
+  });
+
+  if (currentSort === 'newest') filtered.sort((a,b) => b.id - a.id);
+  else if (currentSort === 'oldest') filtered.sort((a,b) => a.id - b.id);
+  else if (currentSort === 'title') filtered.sort((a,b) => a.title.localeCompare(b.title));
+
+  if (filtered.length === 0) {
+    mainContent.innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1">
+        <div class="big-icon">${mod.icon}</div>
+        <h3>暂无条目</h3>
+        <p>点击右上角「+ 新建条目」开始添加 ${mod.label} 相关知识</p>
+      </div>`;
+    return;
+  }
+
+  mainContent.innerHTML = filtered.map(e => renderCard(e)).join('');
+}
+
+function renderCard(e) {
+  const mod = MODULES.find(m => m.id === e.module) || {};
+  const tags = (e.tags || '').split(',').filter(t=>t.trim()).map(t => `<span class="tag-chip">${t.trim()}</span>`).join('');
+  const typeColor = {
+    '我司产品':'var(--gold)', '竞品':'var(--purple)', '规范标准':'#ec4899',
+    '工程案例':'var(--green)', '项目方案':'#14b8a6', '故障处理':'var(--red)', '知识理论':'var(--accent)'
+  }[e.type] || 'var(--accent)';
+  return `
+    <div class="card" style="--card-color:${mod.color||'var(--accent)'}" onclick="showDetail(${e.id})">
+      <div class="card-header">
+        <div class="card-icon">${mod.icon||'📄'}</div>
+        <div>
+          <div class="card-title">${e.title}</div>
+          <div class="card-subtitle">${mod.label||e.module}</div>
+        </div>
+      </div>
+      <div class="card-body">${e.content.length > 120 ? e.content.slice(0,120)+'…' : e.content}</div>
+      <div class="card-footer">
+        <span class="tag-chip" style="background:rgba(0,0,0,0.2);color:${typeColor};border-color:${typeColor}40">${e.type}</span>
+        ${tags}
+        <span class="card-date">${e.date}</span>
+      </div>
+    </div>`;
+}
+
+function renderOverview(el) {
+  const chapters = [
+    { id:'1', icon:'⚡', label:'电气基础理论', color:'var(--accent)' },
+    { id:'2', icon:'🏭', label:'电力系统', color:'var(--green)' },
+    { id:'3', icon:'🤖', label:'电气自动化', color:'var(--purple)' },
+    { id:'4', icon:'📶', label:'弱电与智能化', color:'#06b6d4' },
+    { id:'5', icon:'☀️', label:'新能源与储能', color:'var(--gold)' },
+    { id:'6', icon:'📉', label:'电能质量治理', color:'var(--red)' },
+    { id:'7', icon:'🏗️', label:'工业电气成套', color:'#f97316' },
+    { id:'8', icon:'📋', label:'规范与标准', color:'#ec4899' },
+    { id:'9', icon:'🏷️', label:'产品知识库', color:'var(--accent2)' },
+    { id:'10', icon:'📁', label:'项目与方案', color:'#14b8a6' },
+  ];
+  el.innerHTML = chapters.map(c => {
+    const count = entries.filter(e => e.module === c.id || e.module.startsWith(c.id + '.')).length;
+    return `
+      <div class="overview-card" style="--oc:${c.color}" onclick="navigate('${c.id}')">
+        <div class="oc-icon">${c.icon}</div>
+        <div class="oc-num">${String(count).padStart(2,'0')}</div>
+        <div class="oc-label">${c.label}</div>
+        <div class="oc-sub">第${c.id}章 · 点击展开</div>
+      </div>`;
+  }).join('');
+}
+
+// ── DETAIL ──
+function showDetail(id) {
+  const e = entries.find(x => x.id === id);
+  if (!e) return;
+  selectedEntry = e;
+  const mod = MODULES.find(m => m.id === e.module) || {};
+  document.getElementById('detailPanel').classList.remove('hidden');
+  document.getElementById('detailIcon').textContent = mod.icon || '📄';
+  document.getElementById('detailTitle').textContent = e.title;
+  document.getElementById('detailCat').textContent = `${mod.label || e.module} · ${e.type}`;
+  const tags = (e.tags || '').split(',').filter(t=>t.trim()).map(t => `<span class="detail-tag">${t.trim()}</span>`).join('');
+  document.getElementById('detailBody').innerHTML = `
+    <div class="detail-section">
+      <div class="detail-label">内容摘要</div>
+      <div class="detail-content">${e.content.replace(/\n/g,'<br>')}</div>
+    </div>
+    ${e.params ? `<div class="detail-section"><div class="detail-label">技术参数 / 规格</div><div class="detail-content" style="font-family:var(--mono);font-size:12px">${e.params.replace(/\n/g,'<br>')}</div></div>` : ''}
+    <div class="detail-section">
+      <div class="detail-label">基本信息</div>
+      <div class="detail-meta">
+        <div class="meta-item"><div class="meta-key">类型</div><div class="meta-val">${e.type}</div></div>
+        <div class="meta-item"><div class="meta-key">所属模块</div><div class="meta-val">${mod.label || e.module}</div></div>
+        ${e.brand ? `<div class="meta-item"><div class="meta-key">品牌/厂商</div><div class="meta-val">${e.brand}</div></div>` : ''}
+        ${e.scene ? `<div class="meta-item"><div class="meta-key">适用场景</div><div class="meta-val">${e.scene}</div></div>` : ''}
+        <div class="meta-item"><div class="meta-key">创建日期</div><div class="meta-val">${e.date}</div></div>
+        ${e.source ? `<div class="meta-item" style="grid-column:1/-1"><div class="meta-key">来源</div><div class="meta-val">${e.source}</div></div>` : ''}
+      </div>
+    </div>
+    ${tags ? `<div class="detail-section"><div class="detail-label">标签</div><div class="detail-tags">${tags}</div></div>` : ''}
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn-cancel" style="flex:1" onclick="deleteEntry(${e.id})">🗑 删除</button>
+    </div>`;
+}
+
+function closeDetail() {
+  document.getElementById('detailPanel').classList.add('hidden');
+}
+
+// ── MODAL ──
+function openModal() {
+  const sel = document.getElementById('f-module');
+  sel.innerHTML = MODULES.filter(m => m.id !== 'overview').map(m =>
+    `<option value="${m.id}" ${m.id === currentModule && currentModule !== 'overview' ? 'selected' : ''}>${m.id !== 'overview' ? m.id + ' ' : ''}${m.label}</option>`
+  ).join('');
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  ['f-title','f-content','f-params','f-brand','f-scene','f-tags','f-source'].forEach(id => document.getElementById(id).value = '');
+}
+
+function saveEntry() {
+  const title = document.getElementById('f-title').value.trim();
+  const content = document.getElementById('f-content').value.trim();
+  const module = document.getElementById('f-module').value;
+  if (!title || !content) { alert('请填写标题和内容'); return; }
+  const entry = {
+    id: Date.now(),
+    title,
+    content,
+    module,
+    type: document.getElementById('f-type').value,
+    params: document.getElementById('f-params').value.trim(),
+    brand: document.getElementById('f-brand').value.trim(),
+    scene: document.getElementById('f-scene').value.trim(),
+    tags: document.getElementById('f-tags').value.trim(),
+    source: document.getElementById('f-source').value.trim(),
+    date: new Date().toLocaleDateString('zh-CN'),
+  };
+  entries.unshift(entry);
+  save();
+  closeModal();
+  renderNav();
+  renderContent();
+  updateStats();
+}
+
+function deleteEntry(id) {
+  if (!confirm('确认删除此条目？')) return;
+  entries = entries.filter(e => e.id !== id);
+  save();
+  closeDetail();
+  renderNav();
+  renderContent();
+  updateStats();
+}
+
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); }
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `电气工程知识库_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data)) throw new Error('格式错误');
+      if (data.length && !data[0].id) throw new Error('缺少 id 字段');
+      if (confirm(`确认导入 ${data.length} 条条目？当前数据将被覆盖。`)) {
+        entries = data;
+        save();
+        renderNav();
+        renderContent();
+        updateStats();
+        alert('导入成功！');
+      }
+    } catch (err) {
+      alert('导入失败：文件格式不正确 (' + err.message + ')');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderContent();
+}
+function handleSort(v) { currentSort = v; renderContent(); }
+function handleSearch(v) {
+  searchQuery = v.trim();
+  if (searchQuery && currentModule === 'overview') navigate('1');
+  else renderContent();
+}
+function updateStats() {
+  document.querySelector('#statsTotal span').textContent = entries.length;
+}
+
+// ── INIT ──
+renderNav();
+renderContent();
+updateStats();
+</script>
+</body>
+</html>
